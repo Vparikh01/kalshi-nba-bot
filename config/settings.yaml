@@ -13,7 +13,7 @@ kalshi:
   prod_ws: wss://external-api-ws.kalshi.com/trade-api/ws/v2
   demo_ws: wss://external-api-ws.demo.kalshi.co/trade-api/ws/v2
   rest_timeout_s: 20
-  public_max_rps: 8        # self-imposed cap on unauthenticated REST calls
+  public_max_rps: 5        # self-imposed cap on unauthenticated REST calls
 
 discovery:
   category: Sports
