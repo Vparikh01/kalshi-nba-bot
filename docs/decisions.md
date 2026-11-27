@@ -98,6 +98,32 @@ The recorder is sized for a 1 GB / 30 GB machine: streaming writes, hourly gzip 
 
 Other costs: Kalshi API, nba_api, Kalshi live data, the Becker dataset (download it on the dev Mac, not the VM) and GitHub Actions on a private repo within free minutes are all $0.
 
+## D9. M2 data source and method (2026-11-27)
+
+**Kalshi's free API replaces the Becker bulk dataset for NBA history.**
+- The Becker archive is 36 GB compressed (snapshot 2026-02-05) and the dev Mac has about 46 GB free, so a full download plus extraction doesn't fit. It is also about 10 months stale.
+- Kalshi serves NBA history for free: `/historical/markets?series_ticker=` and `/historical/trades?ticker=` for markets settled before `/historical/cutoff`, and `/markets?status=settled` with `/markets/trades` after it.
+- Coverage on 2026-11-27: `KXNBAGAME` from 2025-04-16 (2025 playoffs) to today. That is 3,566 game, 27,839 spread and 24,748 total settled markets, an estimated ~60M trades, ~2 GB as Parquet and ~5–7 h at 5 req/s.
+- Earlier NBA seasons are not covered; the Becker data may contain older series. **Open:** whether to stream-extract only Becker's Kalshi NBA rows later.
+- Every trade carries `taker_outcome_side` and `taker_book_side`.
+
+**Becker's `Analysis` framework is not used.** It would need the 36 GB checkout. The M2 analyses live in `src/knba/research/m2.py`, use polars plus a game-cluster bootstrap (fixed seed, 2000 draws), and write CSVs, charts and a `meta.json` containing the git SHA and config hash.
+
+**Exact accounting.** Per-trade PnL and fees are integers in micro-dollars, summed in Int128. Fees come from `sim/fees.py` (`fee_expr`, tested equal to the Decimal path). Floats appear only in the final statistics.
+
+**Fees applied to history are today's production schedule.** Those are the series' current `fee_type` from `GET /series/{ticker}`, saved as `series.parquet`. This answers PLAN's core question: does any maker edge survive *current* fees? `GET /series/fee_changes` lists no history for these series, so when NBA maker fees began is unknown and the data cannot tell which trades actually paid maker fees. Three scenarios are reported:
+- `direct`: rounded up to $0.0001;
+- `fcm`: rounded up to $0.01, an upper bound;
+- `nomaker`: zero maker fee, the PLAN `fee_sensitivity` counterfactual.
+
+**Time-to-expiry buckets use the real tip-off time**, the milestone `start_date` (`/milestones?related_event_ticker=`). Buckets are >24h, 24h–1h, pregame <1h, in-game, and final 10 minutes before market close (game markets close when the winner is declared).
+
+**`leadlag.py` is deferred.** It needs historical sportsbook odds, which have no free source (D8). It will run on recorded ESPN plus Odds-API-free snapshots once several weeks exist.
+
+**`sim/fees.py` was pulled forward from M4,** because CLAUDE.md requires every fee to go through it.
+
+**Block trades are excluded** from returns and calibration; they are negotiated off-book.
+
 ---
 
 # PLAN.md section 6 answers
@@ -133,4 +159,4 @@ Live: 3 credits per call for `h2h,spreads,totals`/`us` (markets × regions). His
 **Open.** Blocked (Akamai 403) from the dev Mac on 2026-11-27. The recorder logs per-source success and failure counts in the health summary, so the VM answer will come from the first day of recording. Fallback source: D6.
 
 ### Q7. Becker dataset coverage and taker side (2026-11-27)
-Taker side: **present** (`taker_side` in `docs/SCHEMAS.md`). Archive dated 2026-02-05, so it ends at or before then. Start date: **open** until the 36 GiB download is done (M2). Kalshi `/historical/cutoff` on 2026-11-27: `trades_created_ts = 2026-09-28`, so the backfill for 2026-02 to 2026-09-28 uses `/historical/trades` and later data uses `/markets/trades`.
+Taker side: **present** (`taker_side` in `docs/SCHEMAS.md`). Archive dated 2026-02-05, so it ends at or before then. Start date: **open** (not downloaded; see D9: M2 uses Kalshi's own free history, which starts at the 2025 playoffs for `KXNBAGAME`). Kalshi `/historical/cutoff` on 2026-11-27: `trades_created_ts = 2026-09-28`, so the backfill for 2026-02 to 2026-09-28 uses `/historical/trades` and later data uses `/markets/trades`.
