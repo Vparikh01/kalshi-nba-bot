@@ -70,7 +70,8 @@ pbp:
 
 health:
   heartbeat_interval_s: 30
-  min_free_disk_gb: 2
+  min_free_disk_gb: 2          # alert below this
+  stop_below_free_gb: 0.5      # publish spool and exit (code 4, no restart) below this
   stale_after_s:               # alert if a source has produced nothing for this long
     kalshi_ws: 120
     odds: 1800                 # ESPN polls at least every 600s

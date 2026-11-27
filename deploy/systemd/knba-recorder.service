@@ -18,8 +18,9 @@ KillSignal=SIGTERM
 TimeoutStopSec=90
 Restart=always
 RestartSec=15
-# Exit code 2 = production key has write scopes; 3 = key missing. Don't crash-loop on those.
-RestartPreventExitStatus=2 3
+# Exit code 2 = production key has write scopes; 3 = key missing; 4 = disk nearly full.
+# Don't crash-loop on those.
+RestartPreventExitStatus=2 3 4
 # Sized for a 1 GB free-tier VM
 MemoryMax=600M
 Nice=5

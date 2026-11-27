@@ -118,6 +118,7 @@ class PbpCfg(_Strict):
 class HealthCfg(_Strict):
     heartbeat_interval_s: float = 30
     min_free_disk_gb: float = 2
+    stop_below_free_gb: float = 0.5  # recorder exits cleanly (code 4) below this
     stale_after_s: dict[str, float] = Field(default_factory=dict)
 
 

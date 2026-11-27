@@ -30,7 +30,7 @@ from knba.clients.kalshi import (
 )
 from knba.config import AppConfig, load_config
 from knba.recorder.discovery import MetadataDiff, discover
-from knba.recorder.health import HealthMonitor, write_summary
+from knba.recorder.health import HealthMonitor, disk_free_gb, write_summary
 from knba.recorder.kalshi_ws import KalshiWsRecorder
 from knba.recorder.odds_poller import OddsPoller
 from knba.recorder.pbp_poller import KalshiLivePoller, NbaApiPoller
@@ -41,6 +41,7 @@ log = logging.getLogger("knba.record")
 SOURCES = ("kalshi_ws", "discovery", "odds", "nba", "kalshi_live", "health")
 EXIT_UNSAFE_KEY = 2
 EXIT_NO_KEY = 3
+EXIT_DISK_FULL = 4
 
 
 class Recorder:
@@ -54,6 +55,7 @@ class Recorder:
         self.ws: KalshiWsRecorder | None = None
         self._stop = asyncio.Event()
         self._components: list = []
+        self.exit_code = 0
 
     def stop(self) -> None:
         self._stop.set()
@@ -113,11 +115,24 @@ class Recorder:
             with contextlib.suppress(TimeoutError):
                 await asyncio.wait_for(self._stop.wait(), dcfg.refresh_seconds)
 
+    def disk_guard(self) -> bool:
+        """Stop the recorder (exit 4, no restart) before the disk fills. True if stopping."""
+        free = disk_free_gb(self.cfg.path("raw"))
+        floor = self.cfg.settings.health.stop_below_free_gb
+        if free >= floor:
+            return False
+        log.critical("disk nearly full: %.2f GB free < %.2f GB; stopping recorder", free, floor)
+        self.exit_code = EXIT_DISK_FULL
+        self.stop()
+        return True
+
     async def housekeeping(self) -> None:
         """Flush idle writers, publish finished hours, write yesterday's summary once."""
         done_summary: set[str] = set()
         interval = self.cfg.settings.recorder.fsync_interval_s
         while not self._stop.is_set():
+            if self.disk_guard():
+                break
             for w in self.writers.values():
                 w.sync()
                 w.maybe_roll()
@@ -249,6 +264,7 @@ def main() -> None:
         await rec.run()
 
     asyncio.run(runner())
+    sys.exit(rec.exit_code)
 
 
 if __name__ == "__main__":
