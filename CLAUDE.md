@@ -4,7 +4,7 @@ Read `PLAN.md` for scope and milestones. These rules override it.
 
 ## Hard guardrails
 - **Never place, amend or cancel orders against Kalshi production.** Authenticated trading code may only target the demo environment. `broker/live.py` stays a stub that raises `RuntimeError` unless `KALSHI_ENV=prod`, `ENABLE_LIVE=1` and a manual confirmation file exist. Do not create that file, set `ENABLE_LIVE`, or weaken this check.
-- Read-only public market data from production is allowed (no keys needed).
+- Read-only public market data from production is allowed. Public REST needs no keys. The Kalshi WebSocket requires authentication even for public channels, so the recorder may use a production API key created with only the `read` scope; it must refuse to start if that key holds any `write` scope. No production key with write scopes may exist on the recorder VM or in this repo's config.
 - Never commit secrets. Keys live in `.env` (gitignored) and private key files outside the repo. Never print key contents in logs.
 - Never edit or delete files under `data/raw/`. Raw data is append-only; fixes happen in curation.
 - Do not add a dependency on a paid service without noting its cost in `docs/decisions.md`.
