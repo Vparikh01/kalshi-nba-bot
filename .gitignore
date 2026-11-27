@@ -6,8 +6,8 @@
 confirm_live*
 
 # data (never committed)
-data/
-!data/.gitkeep
+/data/
+!/data/.gitkeep
 
 # python
 __pycache__/
