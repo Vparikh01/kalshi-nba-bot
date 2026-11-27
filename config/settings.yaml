@@ -72,8 +72,9 @@ health:
   min_free_disk_gb: 2
   stale_after_s:               # alert if a source has produced nothing for this long
     kalshi_ws: 120
-    espn: 1800
+    odds: 1800                 # ESPN polls at least every 600s
     nba: 1800
+    kalshi_live: 1800
 
 curate:
   tob_window_ms: 1000          # ticker-vs-book check tolerance window

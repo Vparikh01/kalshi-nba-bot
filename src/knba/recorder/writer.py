@@ -143,6 +143,15 @@ class RawWriter:
             os.fsync(self._fh.fileno())
         self._last_sync = time.monotonic()
 
+    def maybe_roll(self, now_ns: int | None = None) -> bool:
+        """Publish the current file if the hour has passed (for writers that went quiet)."""
+        hk = hour_key(now_ns if now_ns is not None else time.time_ns())
+        if self._fh is not None and self._hour is not None and hk > self._hour:
+            self._close_current()
+            self._hour = None
+            return True
+        return False
+
     def _roll(self, hk: str) -> None:
         self._close_current()
         self._hour = hk

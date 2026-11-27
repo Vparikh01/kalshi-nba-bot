@@ -216,14 +216,20 @@ class KalshiLivePoller:
                     milestone_id=mid,
                 )
         self.stats.flags["kalshi_live.live_games"] = len(live)
+        self.stats.touch("kalshi_live")
         return live
 
     async def run(self) -> None:
         last_refresh = 0.0
+        last_events: set[str] = set()
         while not self._stop.is_set():
-            if time.monotonic() - last_refresh > 300 or not self.milestones:
+            events = set(self._nba_events())
+            if events != last_events or time.monotonic() - last_refresh > 300:
                 await self.refresh_milestones()
                 last_refresh = time.monotonic()
+                last_events = events
             live = await self.poll_live()
             interval = self.cfg.interval_live_s if live else self.cfg.interval_idle_s
+            if not last_events:
+                interval = min(interval, 15.0)  # discovery has not delivered events yet
             await _sleep_or_stop(self._stop, interval)
