@@ -1,0 +1,252 @@
+{
+ "milestones": [
+  {
+   "category": "Sports",
+   "details": {
+    "away_last_games": [
+     {
+      "date": "2026-11-25T22:00:00+00:00",
+      "opponent_points": 111,
+      "opponent_structured_id": "0554528d-586b-461f-827b-801cf93e8a8e",
+      "points": 104,
+      "structured_id": "a17e4a68-2999-4f60-b67e-3e80aa9e198b",
+      "winner": false
+     },
+     {
+      "date": "2026-11-22T23:00:00+00:00",
+      "opponent_points": 113,
+      "opponent_structured_id": "a85f6eca-2f3b-4f61-83ab-8d049f59ce2c",
+      "points": 123,
+      "structured_id": "a17e4a68-2999-4f60-b67e-3e80aa9e198b",
+      "winner": true
+     },
+     {
+      "date": "2026-11-19T00:00:00+00:00",
+      "opponent_points": 130,
+      "opponent_structured_id": "5dc3fe01-79a4-4f2f-a953-d922ea4a6dd3",
+      "points": 137,
+      "structured_id": "a17e4a68-2999-4f60-b67e-3e80aa9e198b",
+      "winner": true
+     },
+     {
+      "date": "2026-11-17T00:30:00+00:00",
+      "opponent_points": 110,
+      "opponent_structured_id": "a8625e4b-4ae6-4062-a7c1-0b6e1f4ae211",
+      "points": 128,
+      "structured_id": "a17e4a68-2999-4f60-b67e-3e80aa9e198b",
+      "winner": true
+     },
+     {
+      "date": "2026-11-15T01:00:00+00:00",
+      "opponent_points": 117,
+      "opponent_structured_id": "65569528-1888-40aa-9d62-2b0e8142a9b4",
+      "points": 137,
+      "structured_id": "a17e4a68-2999-4f60-b67e-3e80aa9e198b",
+      "winner": true
+     }
+    ],
+    "away_team_id": "a17e4a68-2999-4f60-b67e-3e80aa9e198b",
+    "broadcasts": [
+     {
+      "name": "Amazon Prime Video",
+      "scope": "national"
+     }
+    ],
+    "home_last_games": [
+     {
+      "date": "2026-11-26T00:30:00+00:00",
+      "opponent_points": 102,
+      "opponent_structured_id": "90381a35-42a6-4975-851f-175418e4271a",
+      "points": 121,
+      "structured_id": "67468ecc-b868-43a4-b9dc-751a52894bb0",
+      "winner": true
+     },
+     {
+      "date": "2026-11-23T01:00:00+00:00",
+      "opponent_points": 106,
+      "opponent_structured_id": "d059bab2-9fb5-42dd-8038-5a12474300ce",
+      "points": 113,
+      "structured_id": "67468ecc-b868-43a4-b9dc-751a52894bb0",
+      "winner": true
+     },
+     {
+      "date": "2026-11-22T00:30:00+00:00",
+      "opponent_points": 96,
+      "opponent_structured_id": "2229b01e-68eb-46ad-adf4-71a9533c84fc",
+      "points": 97,
+      "structured_id": "67468ecc-b868-43a4-b9dc-751a52894bb0",
+      "winner": true
+     },
+     {
+      "date": "2026-11-20T01:00:00+00:00",
+      "opponent_points": 99,
+      "opponent_structured_id": "29e3c04e-fadb-4006-be20-cbb8c159ce0e",
+      "points": 102,
+      "structured_id": "67468ecc-b868-43a4-b9dc-751a52894bb0",
+      "winner": true
+     },
+     {
+      "date": "2026-11-18T00:30:00+00:00",
+      "opponent_points": 102,
+      "opponent_structured_id": "96c447dd-2cdd-4c58-a151-ef0df87de981",
+      "points": 111,
+      "structured_id": "67468ecc-b868-43a4-b9dc-751a52894bb0",
+      "winner": true
+     }
+    ],
+    "home_team_id": "67468ecc-b868-43a4-b9dc-751a52894bb0",
+    "league": "NBA",
+    "main_game_event_ticker": "KXNBAGAME-26NOV27MIANYK",
+    "season_type": "REG",
+    "season_year": 2026,
+    "statsperform_player_id_mapping": {
+     "1060919": "68b815b1-9fe7-4d69-b044-9b2bc40adc47",
+     "1061659": "1973aa06-c381-4a82-9bfd-7dd65f09a2fa",
+     "1067853": "4624140d-4700-4bc6-a78b-79acc60ce3fe",
+     "1132831": "849da2e4-3bde-4565-bcbd-a029b62352f3",
+     "1134758": "6447a950-9313-5124-b489-8291f22d622b",
+     "1175084": "a5b8f7e8-2d48-42da-8ebb-8200ac9b0a07",
+     "1175120": "2412fba5-3065-52a3-a619-5a9bc91bac83",
+     "1176274": "4e7dbbe4-d680-46b4-a19d-c9f6765352d6",
+     "1177278": "2afef8da-4d54-44f7-a52f-c2933ca0b37a",
+     "1197249": "de3a9956-3e26-4259-938b-212a651a93ca",
+     "1197462": "5058e150-c10e-4c45-a9d2-e3cea932c389",
+     "1231950": "78e6400c-eb93-4089-922a-24d221108ee5",
+     "1232325": "fc9f98b2-53d0-4461-baba-1fb6ac9e2548",
+     "1232444": "c07228c8-aeb1-47b5-9e78-e68eec53ac3e",
+     "1235208": "4099ccb4-2c32-5e81-bc13-85940abf1141",
+     "1241594": "0dc1c365-c168-4092-9076-d5c8fe6fb8ac",
+     "1314104": "7ef0b22a-0312-440e-97db-deea30cfd080",
+     "1324634": "9fe8d10d-75a2-459f-8214-2a808a6ca345",
+     "1340701": "329275d8-d518-4f37-b550-d07393a29b5c",
+     "1343051": "55aa4d23-0d30-4c33-a755-4b21345df731",
+     "1349630": "456a00ec-c379-46c8-ac4c-22ed09b76782",
+     "1401394": "81a31b9d-6ca4-4670-9bdd-6214744bce19",
+     "1403632": "450e081c-c33a-5577-b984-3831deb3ddb1",
+     "1405046": "5519caca-177b-4bdf-b69e-cba8dfc0119e",
+     "1405618": "8bb5c4c3-444d-4718-80da-6350905f6c5b",
+     "1437712": "77db549c-35c8-4e23-b8d1-c86cf8b50fdf",
+     "1500956": "3914da73-92f8-452d-a1f6-c441d57f6e2e",
+     "457611": "2f07473d-3b17-445c-811a-571e2e77025c",
+     "551771": "7cccaa3f-e07a-4757-8d57-e66827a35899",
+     "551975": "f32ff309-d901-4ed3-a00d-cbcb6a22394b",
+     "614746": "dea3d9c3-c6fd-4f7a-bb80-ac4ae029c114",
+     "739957": "6c376ad3-bb8c-499d-9745-f87b60e40d66",
+     "741892": "ee7a2d49-1c75-458b-992c-a5a2a60d5d12",
+     "750703": "a91b092f-2de1-43af-ab71-fa41cf000e32",
+     "786293": "046ebcd9-cc1d-400f-b308-909bd691fa31",
+     "794503": "aa9a6beb-2da4-4425-a295-07c6bb2940b7",
+     "837030": "2410a7e1-07fb-494e-81b8-37e151d1ae00",
+     "846400": "39374db0-6937-4ad5-bf39-7603700c9896",
+     "883573": "ab199aae-ac30-4a73-96ac-a67ac1d2e8d1",
+     "887914": "67413379-4f2e-4419-9a34-5518e4dfc22c",
+     "893100": "af13c6ca-a86b-4642-900e-3dfc90a2d607",
+     "900535": "db091682-1cde-47be-afa9-4669075bb504",
+     "941834": "642398f1-d99a-4132-a6b6-7233259aec3f",
+     "953243": "1eb006aa-0299-401c-9d88-8be637c7a46e",
+     "957486": "c8ecebb6-6e63-4564-9c1f-4ef048d1bf7e"
+    },
+    "status": "scheduled"
+   },
+   "id": "3fd4c01c-6716-57d6-902e-cc9e40a1b325",
+   "last_updated_ts": "2026-11-27T08:10:50.970232Z",
+   "notification_message": "The game is about to begin!",
+   "primary_event_tickers": [
+    "KXNBAGAME-26NOV27MIANYK",
+    "KXNBASPREAD-26NOV27MIANYK",
+    "KXNBATOTAL-26NOV27MIANYK",
+    "KXNBATEAMTOTAL-26NOV27MIANYK",
+    "KXNBA1H-26NOV27MIANYK",
+    "KXNBA2H-26NOV27MIANYK",
+    "KXNBA1Q-26NOV27MIANYK",
+    "KXNBA2Q-26NOV27MIANYK",
+    "KXNBA3Q-26NOV27MIANYK",
+    "KXNBA4Q-26NOV27MIANYK",
+    "KXNBAOT-26NOV27MIANYK",
+    "KXNBARACE-26NOV27MIANYK-10",
+    "KXNBARACE-26NOV27MIANYK-20",
+    "KXNBARACE-26NOV27MIANYK-30",
+    "KXNBAWINMARGIN-26NOV27MIANYK",
+    "KXNBA1HSPREAD-26NOV27MIANYK",
+    "KXNBA2HSPREAD-26NOV27MIANYK",
+    "KXNBA1QSPREAD-26NOV27MIANYK",
+    "KXNBA4QSPREAD-26NOV27MIANYK",
+    "KXNBA1HTOTAL-26NOV27MIANYK",
+    "KXNBA2HTOTAL-26NOV27MIANYK",
+    "KXNBA1QTOTAL-26NOV27MIANYK",
+    "KXNBA2QTOTAL-26NOV27MIANYK",
+    "KXNBA3QTOTAL-26NOV27MIANYK",
+    "KXNBA4QTOTAL-26NOV27MIANYK",
+    "KXNBA3QSPREAD-26NOV27MIANYK",
+    "KXNBA2QSPREAD-26NOV27MIANYK",
+    "KXNBA1HTEAMTOTAL-26NOV27MIANYK"
+   ],
+   "related_event_tickers": [
+    "KXNBAGAME-26NOV27MIANYK",
+    "KXNBASPREAD-26NOV27MIANYK",
+    "KXNBATOTAL-26NOV27MIANYK",
+    "KXNBATEAMTOTAL-26NOV27MIANYK",
+    "KXNBA1H-26NOV27MIANYK",
+    "KXNBA2H-26NOV27MIANYK",
+    "KXNBA1Q-26NOV27MIANYK",
+    "KXNBA2Q-26NOV27MIANYK",
+    "KXNBA3Q-26NOV27MIANYK",
+    "KXNBA4Q-26NOV27MIANYK",
+    "KXNBAOT-26NOV27MIANYK",
+    "KXNBARACE-26NOV27MIANYK-10",
+    "KXNBARACE-26NOV27MIANYK-20",
+    "KXNBARACE-26NOV27MIANYK-30",
+    "KXNBAWINMARGIN-26NOV27MIANYK",
+    "KXNBA1HSPREAD-26NOV27MIANYK",
+    "KXNBA2HSPREAD-26NOV27MIANYK",
+    "KXNBA1QSPREAD-26NOV27MIANYK",
+    "KXNBA4QSPREAD-26NOV27MIANYK",
+    "KXNBA1HTOTAL-26NOV27MIANYK",
+    "KXNBA2HTOTAL-26NOV27MIANYK",
+    "KXNBA1QTOTAL-26NOV27MIANYK",
+    "KXNBA2QTOTAL-26NOV27MIANYK",
+    "KXNBA3QTOTAL-26NOV27MIANYK",
+    "KXNBA4QTOTAL-26NOV27MIANYK",
+    "KXNBA3QSPREAD-26NOV27MIANYK",
+    "KXNBA2QSPREAD-26NOV27MIANYK",
+    "KXNBA1HTEAMTOTAL-26NOV27MIANYK"
+   ],
+   "source_ids": {
+    "source_1_id": "3016597",
+    "source_2_id": "202611287055BFC1",
+    "source_6_id": "18413717"
+   },
+   "start_date": "2026-11-28T00:00:00Z",
+   "title": "MIA Heat at NY Knicks",
+   "type": "basketball_game"
+  },
+  {
+   "category": "Sports",
+   "details": {
+    "away_team_id": "d465555f-135d-46a2-b38f-860adb2b250a",
+    "home_team_id": "b02b26b8-07f7-4a4c-bbb5-e3fe92653b2d",
+    "league": "NCAAMB",
+    "round": "Round 1",
+    "tournament_name": "Big 12 Men's Tournament"
+   },
+   "end_date": "2025-03-11T20:30:00Z",
+   "id": "47bf96fd-1b66-4ce8-8ae1-8330e5dc27b9",
+   "last_updated_ts": "2025-07-23T15:53:00.757782Z",
+   "notification_message": "The game is about to begin!",
+   "primary_event_tickers": [
+    "KXNCAABBIG12-25R1"
+   ],
+   "related_event_tickers": [
+    "KXNCAABBIG12-25R1"
+   ],
+   "source_id": "31247948-c6ca-4373-a87d-e703bed93376",
+   "source_ids": {
+    "source_3_id": "31247948-c6ca-4373-a87d-e703bed93376"
+   },
+   "start_date": "2025-03-11T16:30:00Z",
+   "title": "Oklahoma State vs Cincinnati",
+   "type": "basketball_game"
+  }
+ ],
+ "cursor": ""
+}

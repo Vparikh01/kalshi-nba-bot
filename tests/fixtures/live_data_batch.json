@@ -1,0 +1,27 @@
+{
+ "live_datas": [
+  {
+   "details": {
+    "away_points": 0,
+    "home_points": 0,
+    "last_event_created_ts": null,
+    "last_event_is_timeout": false,
+    "last_play": "",
+    "last_updated_ts": 1795669041,
+    "period": 0,
+    "period_remaining_time": "12:00",
+    "period_type": "quarter",
+    "possession": "",
+    "provider": "statsperform",
+    "result_pending": false,
+    "score_last_updated_ts": null,
+    "statsperform_play_cursor": 0,
+    "status": "scheduled",
+    "widget_status": "none",
+    "winner": ""
+   },
+   "milestone_id": "3fd4c01c-6716-57d6-902e-cc9e40a1b325",
+   "type": "basketball_game"
+  }
+ ]
+}

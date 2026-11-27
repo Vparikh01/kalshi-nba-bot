@@ -1,0 +1,2434 @@
+{
+ "events": [
+  {
+   "id": "401909326",
+   "uid": "s:40~l:46~e:401909326",
+   "date": "2026-11-28T00:00Z",
+   "name": "Miami Heat at New York Knicks",
+   "shortName": "MIA @ NY",
+   "season": {
+    "year": 2027,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "competitions": [
+    {
+     "id": "401909326",
+     "uid": "s:40~l:46~e:401909326~c:401909326",
+     "date": "2026-11-28T00:00Z",
+     "attendance": 0,
+     "type": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "timeValid": true,
+     "neutralSite": false,
+     "conferenceCompetition": false,
+     "playByPlayAvailable": false,
+     "recent": false,
+     "venue": {
+      "id": "1830",
+      "fullName": "Madison Square Garden",
+      "address": {
+       "city": "New York",
+       "state": "NY"
+      },
+      "indoor": true
+     },
+     "competitors": [
+      {
+       "id": "18",
+       "uid": "s:40~l:46~t:18",
+       "type": "team",
+       "order": 0,
+       "homeAway": "home",
+       "team": {
+        "id": "18",
+        "uid": "s:40~l:46~t:18",
+        "location": "New York",
+        "name": "Knicks",
+        "abbreviation": "NY",
+        "displayName": "New York Knicks",
+        "shortDisplayName": "Knicks",
+        "color": "1d428a",
+        "alternateColor": "f58426",
+        "isActive": true,
+        "venue": {
+         "id": "1830"
+        },
+        "links": [
+         {
+          "rel": [
+           "clubhouse",
+           "desktop",
+           "team"
+          ],
+          "href": "https://www.espn.com/nba/team/_/name/ny/new-york-knicks",
+          "text": "Clubhouse",
+          "isExternal": false,
+          "isPremium": false
+         },
+         {
+          "rel": [
+           "roster",
+           "desktop",
+           "team"
+          ],
+          "href": "https://www.espn.com/nba/team/roster/_/name/ny/new-york-knicks",
+          "text": "Roster",
+          "isExternal": false,
+          "isPremium": false
+         },
+         {
+          "rel": [
+           "roster",
+           "sportscenter",
+           "app",
+           "team"
+          ],
+          "href": "sportscenter://x-callback-url/showClubhouse?uid=s:40~l:46~t:18&section=roster",
+          "text": "Roster",
+          "isExternal": false,
+          "isPremium": false
+         },
+         {
+          "rel": [
+           "stats",
+           "desktop",
+           "team"
+          ],
+          "href": "https://www.espn.com/nba/team/stats/_/name/ny/new-york-knicks",
+          "text": "Statistics",
+          "isExternal": false,
+          "isPremium": false
+         },
+         {
+          "rel": [
+           "stats",
+           "sportscenter",
+           "app",
+           "team"
+          ],
+          "href": "sportscenter://x-callback-url/showClubhouse?uid=s:40~l:46~t:18&section=stats",
+          "text": "Statistics",
+          "isExternal": false,
+          "isPremium": false
+         },
+         {
+          "rel": [
+           "schedule",
+           "desktop",
+           "team"
+          ],
+          "href": "https://www.espn.com/nba/team/schedule/_/name/ny",
+          "text": "Schedule",
+          "isExternal": false,
+          "isPremium": false
+         },
+         {
+          "rel": [
+           "schedule",
+           "sportscenter",
+           "app",
+           "team"
+          ],
+          "href": "sportscenter://x-callback-url/showClubhouse?uid=s:40~l:46~t:18&section=scores",
+          "text": "Schedule",
+          "isExternal": false,
+          "isPremium": false
+         }
+        ],
+        "logo": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/ny.png",
+        "logoDark": "https://a.espncdn.com/i/teamlogos/nba/500-dark/scoreboard/ny.png"
+       },
+       "score": "0",
+       "statistics": [
+        {
+         "name": "rebounds",
+         "abbreviation": "REB",
+         "displayValue": "840"
+        },
+        {
+         "name": "avgRebounds",
+         "abbreviation": "REB",
+         "displayValue": "46.7"
+        },
+        {
+         "name": "assists",
+         "abbreviation": "AST",
+         "displayValue": "487",
+         "rankDisplayValue": "2nd"
+        },
+        {
+         "name": "fieldGoalsAttempted",
+         "abbreviation": "FGA",
+         "displayValue": "1586",
+         "rankDisplayValue": "3rd"
+        },
+        {
+         "name": "fieldGoalsMade",
+         "abbreviation": "FGM",
+         "displayValue": "706",
+         "rankDisplayValue": "3rd"
+        },
+        {
+         "name": "fieldGoalPct",
+         "abbreviation": "FG%",
+         "displayValue": "44.5",
+         "rankDisplayValue": "4th"
+        },
+        {
+         "name": "freeThrowPct",
+         "abbreviation": "FT%",
+         "displayValue": "80.2",
+         "rankDisplayValue": "1st"
+        },
+        {
+         "name": "freeThrowsAttempted",
+         "abbreviation": "FTA",
+         "displayValue": "364",
+         "rankDisplayValue": "5th"
+        },
+        {
+         "name": "freeThrowsMade",
+         "abbreviation": "FTM",
+         "displayValue": "292",
+         "rankDisplayValue": "4th"
+        },
+        {
+         "name": "points",
+         "abbreviation": "PTS",
+         "displayValue": "1973",
+         "rankDisplayValue": "3rd"
+        },
+        {
+         "name": "threePointPct",
+         "abbreviation": "3P%",
+         "displayValue": "37.4",
+         "rankDisplayValue": "1st"
+        },
+        {
+         "name": "threePointFieldGoalsAttempted",
+         "abbreviation": "3PA",
+         "displayValue": "720",
+         "rankDisplayValue": "2nd"
+        },
+        {
+         "name": "threePointFieldGoalsMade",
+         "abbreviation": "3PM",
+         "displayValue": "269",
+         "rankDisplayValue": "2nd"
+        },
+        {
+         "name": "avgPoints",
+         "abbreviation": "PTS",
+         "displayValue": "109.6"
+        },
+        {
+         "name": "avgAssists",
+         "abbreviation": "AST",
+         "displayValue": "27.1"
+        },
+        {
+         "name": "threePointFieldGoalPct",
+         "abbreviation": "3P%",
+         "displayValue": "37.4",
+         "rankDisplayValue": "1st"
+        }
+       ],
+       "records": [
+        {
+         "name": "overall",
+         "abbreviation": "Total",
+         "type": "total",
+         "summary": "12-6"
+        },
+        {
+         "name": "Home",
+         "type": "home",
+         "summary": "7-3"
+        },
+        {
+         "name": "Road",
+         "type": "road",
+         "summary": "5-3"
+        }
+       ],
+       "leaders": [
+        {
+         "name": "pointsPerGame",
+         "displayName": "Points Per Game",
+         "shortDisplayName": "PPG",
+         "abbreviation": "PTS",
+         "leaders": [
+          {
+           "displayValue": "26.1",
+           "value": 26.11111068725586,
+           "athlete": {
+            "id": "3934672",
+            "fullName": "Jalen Brunson",
+            "displayName": "Jalen Brunson",
+            "shortName": "J. Brunson",
+            "links": [
+             {
+              "rel": [
+               "playercard",
+               "desktop",
+               "athlete"
+              ],
+              "href": "https://www.espn.com/nba/player/_/id/3934672/jalen-brunson"
+             }
+            ],
+            "headshot": "https://a.espncdn.com/i/headshots/nba/players/full/3934672.png",
+            "jersey": "11",
+            "position": {
+             "abbreviation": "G"
+            },
+            "team": {
+             "id": "18"
+            },
+            "active": true
+           },
+           "team": {
+            "id": "18"
+           }
+          }
+         ]
+        },
+        {
+         "name": "reboundsPerGame",
+         "displayName": "Rebounds Per Game",
+         "shortDisplayName": "RPG",
+         "abbreviation": "REB",
+         "leaders": [
+          {
+           "displayValue": "13.6",
+           "value": 13.647058486938477,
+           "athlete": {
+            "id": "3136195",
+            "fullName": "Karl-Anthony Towns",
+            "displayName": "Karl-Anthony Towns",
+            "shortName": "K. Towns",
+            "links": [
+             {
+              "rel": [
+               "playercard",
+               "desktop",
+               "athlete"
+              ],
+              "href": "https://www.espn.com/nba/player/_/id/3136195/karl-anthony-towns"
+             }
+            ],
+            "headshot": "https://a.espncdn.com/i/headshots/nba/players/full/3136195.png",
+            "jersey": "32",
+            "position": {
+             "abbreviation": "C"
+            },
+            "team": {
+             "id": "18"
+            },
+            "active": true
+           },
+           "team": {
+            "id": "18"
+           }
+          }
+         ]
+        },
+        {
+         "name": "assistsPerGame",
+         "displayName": "Assists Per Game",
+         "shortDisplayName": "APG",
+         "abbreviation": "AST",
+         "leaders": [
+          {
+           "displayValue": "5.9",
+           "value": 5.888888835906982,
+           "athlete": {
+            "id": "3934672",
+            "fullName": "Jalen Brunson",
+            "displayName": "Jalen Brunson",
+            "shortName": "J. Brunson",
+            "links": [
+             {
+              "rel": [
+               "playercard",
+               "desktop",
+               "athlete"
+              ],
+              "href": "https://www.espn.com/nba/player/_/id/3934672/jalen-brunson"
+             }
+            ],
+            "headshot": "https://a.espncdn.com/i/headshots/nba/players/full/3934672.png",
+            "jersey": "11",
+            "position": {
+             "abbreviation": "G"
+            },
+            "team": {
+             "id": "18"
+            },
+            "active": true
+           },
+           "team": {
+            "id": "18"
+           }
+          }
+         ]
+        },
+        {
+         "name": "rating",
+         "displayName": "Rating",
+         "shortDisplayName": "RAT",
+         "abbreviation": "RAT",
+         "leaders": [
+          {
+           "displayValue": "21.2 PPG, 13.6 RPG, 4.2 APG, 1.0 SPG, 0.8 BPG",
+           "value": 44.30588150024414,
+           "athlete": {
+            "id": "3136195",
+            "fullName": "Karl-Anthony Towns",
+            "displayName": "Karl-Anthony Towns",
+            "shortName": "K. Towns",
+            "links": [
+             {
+              "rel": [
+               "playercard",
+               "desktop",
+               "athlete"
+              ],
+              "href": "https://www.espn.com/nba/player/_/id/3136195/karl-anthony-towns"
+             }
+            ],
+            "headshot": "https://a.espncdn.com/i/headshots/nba/players/full/3136195.png",
+            "jersey": "32",
+            "position": {
+             "abbreviation": "C"
+            },
+            "team": {
+             "id": "18"
+            },
+            "active": true
+           },
+           "team": {
+            "id": "18"
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "14",
+       "uid": "s:40~l:46~t:14",
+       "type": "team",
+       "order": 1,
+       "homeAway": "away",
+       "team": {
+        "id": "14",
+        "uid": "s:40~l:46~t:14",
+        "location": "Miami",
+        "name": "Heat",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "color": "98002e",
+        "alternateColor": "000000",
+        "isActive": true,
+        "venue": {
+         "id": "3438"
+        },
+        "links": [
+         {
+          "rel": [
+           "clubhouse",
+           "desktop",
+           "team"
+          ],
+          "href": "https://www.espn.com/nba/team/_/name/mia/miami-heat",
+          "text": "Clubhouse",
+          "isExternal": false,
+          "isPremium": false
+         },
+         {
+          "rel": [
+           "roster",
+           "desktop",
+           "team"
+          ],
+          "href": "https://www.espn.com/nba/team/roster/_/name/mia/miami-heat",
+          "text": "Roster",
+          "isExternal": false,
+          "isPremium": false
+         },
+         {
+          "rel": [
+           "roster",
+           "sportscenter",
+           "app",
+           "team"
+          ],
+          "href": "sportscenter://x-callback-url/showClubhouse?uid=s:40~l:46~t:14&section=roster",
+          "text": "Roster",
+          "isExternal": false,
+          "isPremium": false
+         },
+         {
+          "rel": [
+           "stats",
+           "desktop",
+           "team"
+          ],
+          "href": "https://www.espn.com/nba/team/stats/_/name/mia/miami-heat",
+          "text": "Statistics",
+          "isExternal": false,
+          "isPremium": false
+         },
+         {
+          "rel": [
+           "stats",
+           "sportscenter",
+           "app",
+           "team"
+          ],
+          "href": "sportscenter://x-callback-url/showClubhouse?uid=s:40~l:46~t:14&section=stats",
+          "text": "Statistics",
+          "isExternal": false,
+          "isPremium": false
+         },
+         {
+          "rel": [
+           "schedule",
+           "desktop",
+           "team"
+          ],
+          "href": "https://www.espn.com/nba/team/schedule/_/name/mia",
+          "text": "Schedule",
+          "isExternal": false,
+          "isPremium": false
+         },
+         {
+          "rel": [
+           "schedule",
+           "sportscenter",
+           "app",
+           "team"
+          ],
+          "href": "sportscenter://x-callback-url/showClubhouse?uid=s:40~l:46~t:14&section=scores",
+          "text": "Schedule",
+          "isExternal": false,
+          "isPremium": false
+         }
+        ],
+        "logo": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/mia.png",
+        "logoDark": "https://a.espncdn.com/i/teamlogos/nba/500-dark/scoreboard/mia.png"
+       },
+       "score": "0",
+       "statistics": [
+        {
+         "name": "rebounds",
+         "abbreviation": "REB",
+         "displayValue": "725"
+        },
+        {
+         "name": "avgRebounds",
+         "abbreviation": "REB",
+         "displayValue": "42.6"
+        },
+        {
+         "name": "assists",
+         "abbreviation": "AST",
+         "displayValue": "498",
+         "rankDisplayValue": "6th"
+        },
+        {
+         "name": "fieldGoalsAttempted",
+         "abbreviation": "FGA",
+         "displayValue": "1506",
+         "rankDisplayValue": "11th"
+        },
+        {
+         "name": "fieldGoalsMade",
+         "abbreviation": "FGM",
+         "displayValue": "716",
+         "rankDisplayValue": "8th"
+        },
+        {
+         "name": "fieldGoalPct",
+         "abbreviation": "FG%",
+         "displayValue": "47.5",
+         "rankDisplayValue": "1st"
+        },
+        {
+         "name": "freeThrowPct",
+         "abbreviation": "FT%",
+         "displayValue": "74.6",
+         "rankDisplayValue": "14th"
+        },
+        {
+         "name": "freeThrowsAttempted",
+         "abbreviation": "FTA",
+         "displayValue": "489",
+         "rankDisplayValue": "2nd"
+        },
+        {
+         "name": "freeThrowsMade",
+         "abbreviation": "FTM",
+         "displayValue": "365",
+         "rankDisplayValue": "3rd"
+        },
+        {
+         "name": "points",
+         "abbreviation": "PTS",
+         "displayValue": "2035",
+         "rankDisplayValue": "6th"
+        },
+        {
+         "name": "threePointPct",
+         "abbreviation": "3P%",
+         "displayValue": "35.0",
+         "rankDisplayValue": "8th"
+        },
+        {
+         "name": "threePointFieldGoalsAttempted",
+         "abbreviation": "3PA",
+         "displayValue": "680",
+         "rankDisplayValue": "9th"
+        },
+        {
+         "name": "threePointFieldGoalsMade",
+         "abbreviation": "3PM",
+         "displayValue": "238",
+         "rankDisplayValue": "10th"
+        },
+        {
+         "name": "avgPoints",
+         "abbreviation": "PTS",
+         "displayValue": "119.7"
+        },
+        {
+         "name": "avgAssists",
+         "abbreviation": "AST",
+         "displayValue": "29.3"
+        },
+        {
+         "name": "threePointFieldGoalPct",
+         "abbreviation": "3P%",
+         "displayValue": "35.0",
+         "rankDisplayValue": "1st"
+        }
+       ],
+       "records": [
+        {
+         "name": "overall",
+         "abbreviation": "Total",
+         "type": "total",
+         "summary": "10-7"
+        },
+        {
+         "name": "Home",
+         "type": "home",
+         "summary": "6-3"
+        },
+        {
+         "name": "Road",
+         "type": "road",
+         "summary": "4-4"
+        }
+       ],
+       "leaders": [
+        {
+         "name": "pointsPerGame",
+         "displayName": "Points Per Game",
+         "shortDisplayName": "PPG",
+         "abbreviation": "PTS",
+         "leaders": [
+          {
+           "displayValue": "28.4",
+           "value": 28.4375,
+           "athlete": {
+            "id": "3032977",
+            "fullName": "Giannis Antetokounmpo",
+            "displayName": "Giannis Antetokounmpo",
+            "shortName": "G. Antetokounmpo",
+            "links": [
+             {
+              "rel": [
+               "playercard",
+               "desktop",
+               "athlete"
+              ],
+              "href": "https://www.espn.com/nba/player/_/id/3032977/giannis-antetokounmpo"
+             }
+            ],
+            "headshot": "https://a.espncdn.com/i/headshots/nba/players/full/3032977.png",
+            "jersey": "7",
+            "position": {
+             "abbreviation": "F"
+            },
+            "team": {
+             "id": "14"
+            },
+            "active": true
+           },
+           "team": {
+            "id": "14"
+           }
+          }
+         ]
+        },
+        {
+         "name": "reboundsPerGame",
+         "displayName": "Rebounds Per Game",
+         "shortDisplayName": "RPG",
+         "abbreviation": "REB",
+         "leaders": [
+          {
+           "displayValue": "12.7",
+           "value": 12.6875,
+           "athlete": {
+            "id": "3032977",
+            "fullName": "Giannis Antetokounmpo",
+            "displayName": "Giannis Antetokounmpo",
+            "shortName": "G. Antetokounmpo",
+            "links": [
+             {
+              "rel": [
+               "playercard",
+               "desktop",
+               "athlete"
+              ],
+              "href": "https://www.espn.com/nba/player/_/id/3032977/giannis-antetokounmpo"
+             }
+            ],
+            "headshot": "https://a.espncdn.com/i/headshots/nba/players/full/3032977.png",
+            "jersey": "7",
+            "position": {
+             "abbreviation": "F"
+            },
+            "team": {
+             "id": "14"
+            },
+            "active": true
+           },
+           "team": {
+            "id": "14"
+           }
+          }
+         ]
+        },
+        {
+         "name": "assistsPerGame",
+         "displayName": "Assists Per Game",
+         "shortDisplayName": "APG",
+         "abbreviation": "AST",
+         "leaders": [
+          {
+           "displayValue": "8.7",
+           "value": 8.70588207244873,
+           "athlete": {
+            "id": "4278053",
+            "fullName": "Davion Mitchell",
+            "displayName": "Davion Mitchell",
+            "shortName": "D. Mitchell",
+            "links": [
+             {
+              "rel": [
+               "playercard",
+               "desktop",
+               "athlete"
+              ],
+              "href": "https://www.espn.com/nba/player/_/id/4278053/davion-mitchell"
+             }
+            ],
+            "headshot": "https://a.espncdn.com/i/headshots/nba/players/full/4278053.png",
+            "jersey": "2",
+            "position": {
+             "abbreviation": "G"
+            },
+            "team": {
+             "id": "14"
+            },
+            "active": true
+           },
+           "team": {
+            "id": "14"
+           }
+          }
+         ]
+        },
+        {
+         "name": "rating",
+         "displayName": "Rating",
+         "shortDisplayName": "RAT",
+         "abbreviation": "RAT",
+         "leaders": [
+          {
+           "displayValue": "28.4 PPG, 12.7 RPG, 5.4 APG, 0.9 SPG, 1.2 BPG",
+           "value": 53.353126525878906,
+           "athlete": {
+            "id": "3032977",
+            "fullName": "Giannis Antetokounmpo",
+            "displayName": "Giannis Antetokounmpo",
+            "shortName": "G. Antetokounmpo",
+            "links": [
+             {
+              "rel": [
+               "playercard",
+               "desktop",
+               "athlete"
+              ],
+              "href": "https://www.espn.com/nba/player/_/id/3032977/giannis-antetokounmpo"
+             }
+            ],
+            "headshot": "https://a.espncdn.com/i/headshots/nba/players/full/3032977.png",
+            "jersey": "7",
+            "position": {
+             "abbreviation": "F"
+            },
+            "team": {
+             "id": "14"
+            },
+            "active": true
+           },
+           "team": {
+            "id": "14"
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "status": {
+      "clock": 0.0,
+      "displayClock": "0.0",
+      "period": 0,
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "description": "Scheduled",
+       "detail": "Fri, November 27th at 7:00 PM EST",
+       "shortDetail": "11/27 - 7:00 PM EST"
+      }
+     },
+     "broadcasts": [
+      {
+       "market": "national",
+       "names": [
+        "Prime Video"
+       ]
+      }
+     ],
+     "format": {
+      "regulation": {
+       "periods": 4
+      }
+     },
+     "tickets": [
+      {
+       "summary": "Tickets as low as $306",
+       "numberAvailable": 1350,
+       "links": [
+        {
+         "href": "https://www.vividseats.com/new-york-knicks-tickets-madison-square-garden-10-30-2026--sports-nba-basketball/production/7419666?wsUser=717"
+        },
+        {
+         "href": "https://www.vividseats.com/madison-square-garden-tickets/venue/973?wsUser=717"
+        }
+       ]
+      }
+     ],
+     "startDate": "2026-11-28T00:00Z",
+     "broadcast": "Prime Video",
+     "geoBroadcasts": [
+      {
+       "type": {
+        "id": "4",
+        "shortName": "Streaming"
+       },
+       "market": {
+        "id": "1",
+        "type": "National"
+       },
+       "media": {
+        "shortName": "Prime Video"
+       },
+       "lang": "en",
+       "region": "us"
+      }
+     ],
+     "odds": [
+      {
+       "provider": {
+        "id": "100",
+        "name": "Draft Kings",
+        "priority": 1,
+        "logos": [
+         {
+          "href": "https://a.espncdn.com/i/betting/Draftkings_Light.svg",
+          "rel": [
+           "light"
+          ]
+         },
+         {
+          "href": "https://a.espncdn.com/i/betting/Draftkings_Dark.svg",
+          "rel": [
+           "dark"
+          ]
+         }
+        ],
+        "displayName": "Draft Kings"
+       },
+       "details": "NY -3.5",
+       "overUnder": 222.5,
+       "spread": -3.5,
+       "awayTeamOdds": {
+        "favorite": false,
+        "underdog": true,
+        "team": {
+         "id": "14",
+         "uid": "s:40~l:46~t:14",
+         "abbreviation": "MIA",
+         "name": "Heat",
+         "displayName": "Miami Heat",
+         "logo": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/mia.png"
+        },
+        "favoriteAtOpen": true
+       },
+       "homeTeamOdds": {
+        "favorite": true,
+        "underdog": false,
+        "team": {
+         "id": "18",
+         "uid": "s:40~l:46~t:18",
+         "abbreviation": "NY",
+         "name": "Knicks",
+         "displayName": "New York Knicks",
+         "logo": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/ny.png"
+        },
+        "favoriteAtOpen": false
+       },
+       "moneyline": {
+        "displayName": "Moneyline",
+        "shortDisplayName": "ML",
+        "home": {
+         "close": {
+          "odds": "-174",
+          "link": {
+           "language": "en-US",
+           "rel": [
+            "home",
+            "desktop",
+            "bets",
+            "draft-kings"
+           ],
+           "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F34515423%3Foutcomes%3D0ML85857629_1",
+           "text": "Home Bet",
+           "shortText": "Home Bet",
+           "isExternal": true,
+           "isPremium": false,
+           "tracking": {
+            "campaign": "betting-integrations",
+            "tags": {
+             "league": "nba",
+             "sport": "basketball",
+             "gameId": 401909326,
+             "betSide": "home",
+             "betType": "straight"
+            }
+           }
+          }
+         },
+         "open": {
+          "odds": "-198"
+         }
+        },
+        "away": {
+         "close": {
+          "odds": "+146",
+          "link": {
+           "language": "en-US",
+           "rel": [
+            "away",
+            "desktop",
+            "bets",
+            "draft-kings"
+           ],
+           "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F34515423%3Foutcomes%3D0ML85857629_3",
+           "text": "Away Bet",
+           "shortText": "Away Bet",
+           "isExternal": true,
+           "isPremium": false,
+           "tracking": {
+            "campaign": "betting-integrations",
+            "tags": {
+             "league": "nba",
+             "sport": "basketball",
+             "gameId": 401909326,
+             "betSide": "away",
+             "betType": "straight"
+            }
+           }
+          }
+         },
+         "open": {
+          "odds": "+164"
+         }
+        }
+       },
+       "pointSpread": {
+        "displayName": "Spread",
+        "shortDisplayName": "Spread",
+        "home": {
+         "close": {
+          "line": "-3.5",
+          "odds": "-115",
+          "link": {
+           "language": "en-US",
+           "rel": [
+            "homeSpread",
+            "desktop",
+            "bets"
+           ],
+           "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F34515423%3Foutcomes%3D0HC85857629N350_1",
+           "text": "Home Point Spread",
+           "shortText": "Home Point Spread",
+           "isExternal": true,
+           "isPremium": false,
+           "tracking": {
+            "campaign": "betting-integrations",
+            "tags": {
+             "league": "nba",
+             "sport": "basketball",
+             "gameId": 401909326,
+             "betSide": "none",
+             "betType": "straight",
+             "betDetails": "Spread:NY-3.5"
+            }
+           }
+          }
+         },
+         "open": {
+          "line": "+5.5",
+          "odds": "-110"
+         }
+        },
+        "away": {
+         "close": {
+          "line": "+3.5",
+          "odds": "-105",
+          "link": {
+           "language": "en-US",
+           "rel": [
+            "awaySpread",
+            "desktop",
+            "bets"
+           ],
+           "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F34515423%3Foutcomes%3D0HC85857629P350_3",
+           "text": "Away Point Spread",
+           "shortText": "Away Point Spread",
+           "isExternal": true,
+           "isPremium": false,
+           "tracking": {
+            "campaign": "betting-integrations",
+            "tags": {
+             "league": "nba",
+             "sport": "basketball",
+             "gameId": 401909326,
+             "betSide": "none",
+             "betType": "straight",
+             "betDetails": "Spread:MIA+3.5"
+            }
+           }
+          }
+         },
+         "open": {
+          "line": "-5.5",
+          "odds": "-110"
+         }
+        }
+       },
+       "total": {
+        "displayName": "Total",
+        "shortDisplayName": "Total",
+        "over": {
+         "close": {
+          "line": "o222.5",
+          "odds": "-113",
+          "link": {
+           "language": "en-US",
+           "rel": [
+            "over",
+            "desktop",
+            "bets"
+           ],
+           "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F34515423%3Foutcomes%3D0OU85857629O22250_1",
+           "text": "Over Odds",
+           "shortText": "Over Odds",
+           "isExternal": true,
+           "isPremium": false,
+           "tracking": {
+            "campaign": "betting-integrations",
+            "tags": {
+             "league": "nba",
+             "sport": "basketball",
+             "gameId": 401909326,
+             "betSide": "over",
+             "betType": "straight",
+             "betDetails": "Over:222.5"
+            }
+           }
+          }
+         },
+         "open": {
+          "line": "o232.5",
+          "odds": "-110"
+         }
+        },
+        "under": {
+         "close": {
+          "line": "u222.5",
+          "odds": "-107",
+          "link": {
+           "language": "en-US",
+           "rel": [
+            "under",
+            "desktop",
+            "bets"
+           ],
+           "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F34515423%3Foutcomes%3D0OU85857629U22250_3",
+           "text": "Under Odds",
+           "shortText": "Under Odds",
+           "isExternal": true,
+           "isPremium": false,
+           "tracking": {
+            "campaign": "betting-integrations",
+            "tags": {
+             "league": "nba",
+             "sport": "basketball",
+             "gameId": 401909326,
+             "betSide": "under",
+             "betType": "straight",
+             "betDetails": "Under:222.5"
+            }
+           }
+          }
+         },
+         "open": {
+          "line": "u232.5",
+          "odds": "-110"
+         }
+        }
+       },
+       "link": {
+        "language": "en-US",
+        "rel": [
+         "game",
+         "desktop",
+         "bets"
+        ],
+        "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F34515423",
+        "text": "See More Odds",
+        "shortText": "Game",
+        "isExternal": true,
+        "isPremium": false,
+        "tracking": {
+         "campaign": "betting-integrations",
+         "tags": {
+          "league": "nba",
+          "sport": "basketball",
+          "gameId": 401909326,
+          "betSide": "none",
+          "betType": "straight"
+         }
+        }
+       },
+       "header": {
+        "logo": {
+         "dark": "https://a.espncdn.com/i/espnbet/dark/espn-bet-square-off.svg",
+         "light": "https://a.espncdn.com/i/espnbet/espn-bet-square-off.svg",
+         "exclusivesLogoDark": "https://a.espncdn.com/i/espnbet/espn-bet-square-mint.svg",
+         "exclusivesLogoLight": "https://a.espncdn.com/i/espnbet/espn-bet-square-mint.svg"
+        },
+        "text": "Game Odds"
+       },
+       "footer": {
+        "disclaimer": "GAMBLING PROBLEM? CALL 1-800-GAMBLER or 1-800-MY-RESET, (800) 327-5050 or visit gamblinghelplinema.org (MA). Call 877-8-HOPENY/text HOPENY (467369) (NY). Call 888-789-7777/visit ccpg.org (CT), or visit www.mdgamblinghelp.org (MD), 1-800-981-0023 (PR). 21+ and present in most states. (18+ DC/KY/NH/PR/WY). Void in ONT. Eligibility restrictions apply. Terms: draftkings.com/sportsbook. On behalf of Boot Hill Casino (KS). Pass-thru of per wager tax may apply in IL."
+       }
+      }
+     ],
+     "highlights": []
+    }
+   ],
+   "links": [
+    {
+     "language": "en-US",
+     "rel": [
+      "summary",
+      "desktop",
+      "event"
+     ],
+     "href": "https://www.espn.com/nba/game/_/gameId/401909326/heat-knicks",
+     "text": "Gamecast",
+     "shortText": "Gamecast",
+     "isExternal": false,
+     "isPremium": false
+    }
+   ],
+   "status": {
+    "clock": 0.0,
+    "displayClock": "0.0",
+    "period": 0,
+    "type": {
+     "id": "1",
+     "name": "STATUS_SCHEDULED",
+     "state": "pre",
+     "completed": false,
+     "description": "Scheduled",
+     "detail": "Fri, November 27th at 7:00 PM EST",
+     "shortDetail": "11/27 - 7:00 PM EST"
+    }
+   }
+  },
+  {
+   "id": "401909327",
+   "uid": "s:40~l:46~e:401909327",
+   "date": "2026-11-28T00:30Z",
+   "name": "Milwaukee Bucks at Detroit Pistons",
+   "shortName": "MIL @ DET",
+   "season": {
+    "year": 2027,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "competitions": [
+    {
+     "id": "401909327",
+     "uid": "s:40~l:46~e:401909327~c:401909327",
+     "date": "2026-11-28T00:30Z",
+     "attendance": 0,
+     "type": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "timeValid": true,
+     "neutralSite": false,
+     "conferenceCompetition": false,
+     "playByPlayAvailable": false,
+     "recent": false,
+     "venue": {
+      "id": "5404",
+      "fullName": "Little Caesars Arena",
+      "address": {
+       "city": "Detroit",
+       "state": "MI"
+      },
+      "indoor": true
+     },
+     "competitors": [
+      {
+       "id": "8",
+       "uid": "s:40~l:46~t:8",
+       "type": "team",
+       "order": 0,
+       "homeAway": "home",
+       "team": {
+        "id": "8",
+        "uid": "s:40~l:46~t:8",
+        "location": "Detroit",
+        "name": "Pistons",
+        "abbreviation": "DET",
+        "displayName": "Detroit Pistons",
+        "shortDisplayName": "Pistons",
+        "color": "1d428a",
+        "alternateColor": "c8102e",
+        "isActive": true,
+        "venue": {
+         "id": "5311"
+        },
+        "links": [
+         {
+          "rel": [
+           "clubhouse",
+           "desktop",
+           "team"
+          ],
+          "href": "https://www.espn.com/nba/team/_/name/det/detroit-pistons",
+          "text": "Clubhouse",
+          "isExternal": false,
+          "isPremium": false
+         },
+         {
+          "rel": [
+           "roster",
+           "desktop",
+           "team"
+          ],
+          "href": "https://www.espn.com/nba/team/roster/_/name/det/detroit-pistons",
+          "text": "Roster",
+          "isExternal": false,
+          "isPremium": false
+         },
+         {
+          "rel": [
+           "roster",
+           "sportscenter",
+           "app",
+           "team"
+          ],
+          "href": "sportscenter://x-callback-url/showClubhouse?uid=s:40~l:46~t:8&section=roster",
+          "text": "Roster",
+          "isExternal": false,
+          "isPremium": false
+         },
+         {
+          "rel": [
+           "stats",
+           "desktop",
+           "team"
+          ],
+          "href": "https://www.espn.com/nba/team/stats/_/name/det/detroit-pistons",
+          "text": "Statistics",
+          "isExternal": false,
+          "isPremium": false
+         },
+         {
+          "rel": [
+           "stats",
+           "sportscenter",
+           "app",
+           "team"
+          ],
+          "href": "sportscenter://x-callback-url/showClubhouse?uid=s:40~l:46~t:8&section=stats",
+          "text": "Statistics",
+          "isExternal": false,
+          "isPremium": false
+         },
+         {
+          "rel": [
+           "schedule",
+           "desktop",
+           "team"
+          ],
+          "href": "https://www.espn.com/nba/team/schedule/_/name/det",
+          "text": "Schedule",
+          "isExternal": false,
+          "isPremium": false
+         },
+         {
+          "rel": [
+           "schedule",
+           "sportscenter",
+           "app",
+           "team"
+          ],
+          "href": "sportscenter://x-callback-url/showClubhouse?uid=s:40~l:46~t:8&section=scores",
+          "text": "Schedule",
+          "isExternal": false,
+          "isPremium": false
+         }
+        ],
+        "logo": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/det.png",
+        "logoDark": "https://a.espncdn.com/i/teamlogos/nba/500-dark/scoreboard/det.png"
+       },
+       "score": "0",
+       "statistics": [
+        {
+         "name": "rebounds",
+         "abbreviation": "REB",
+         "displayValue": "732"
+        },
+        {
+         "name": "avgRebounds",
+         "abbreviation": "REB",
+         "displayValue": "43.1"
+        },
+        {
+         "name": "assists",
+         "abbreviation": "AST",
+         "displayValue": "469",
+         "rankDisplayValue": "Tied-4th"
+        },
+        {
+         "name": "fieldGoalsAttempted",
+         "abbreviation": "FGA",
+         "displayValue": "1474",
+         "rankDisplayValue": "5th"
+        },
+        {
+         "name": "fieldGoalsMade",
+         "abbreviation": "FGM",
+         "displayValue": "689",
+         "rankDisplayValue": "5th"
+        },
+        {
+         "name": "fieldGoalPct",
+         "abbreviation": "FG%",
+         "displayValue": "46.7",
+         "rankDisplayValue": "3rd"
+        },
+        {
+         "name": "freeThrowPct",
+         "abbreviation": "FT%",
+         "displayValue": "79.6",
+         "rankDisplayValue": "1st"
+        },
+        {
+         "name": "freeThrowsAttempted",
+         "abbreviation": "FTA",
+         "displayValue": "398",
+         "rankDisplayValue": "5th"
+        },
+        {
+         "name": "freeThrowsMade",
+         "abbreviation": "FTM",
+         "displayValue": "317",
+         "rankDisplayValue": "4th"
+        },
+        {
+         "name": "points",
+         "abbreviation": "PTS",
+         "displayValue": "1918",
+         "rankDisplayValue": "5th"
+        },
+        {
+         "name": "threePointPct",
+         "abbreviation": "3P%",
+         "displayValue": "37.2",
+         "rankDisplayValue": "1st"
+        },
+        {
+         "name": "threePointFieldGoalsAttempted",
+         "abbreviation": "3PA",
+         "displayValue": "600",
+         "rankDisplayValue": "5th"
+        },
+        {
+         "name": "threePointFieldGoalsMade",
+         "abbreviation": "3PM",
+         "displayValue": "223",
+         "rankDisplayValue": "4th"
+        },
+        {
+         "name": "avgPoints",
+         "abbreviation": "PTS",
+         "displayValue": "112.8"
+        },
+        {
+         "name": "avgAssists",
+         "abbreviation": "AST",
+         "displayValue": "27.6"
+        },
+        {
+         "name": "threePointFieldGoalPct",
+         "abbreviation": "3P%",
+         "displayValue": "37.2"
+        }
+       ],
+       "records": [
+        {
+         "name": "overall",
+         "abbreviation": "Total",
+         "type": "total",
+         "summary": "11-6"
+        },
+        {
+         "name": "Home",
+         "type": "home",
+         "summary": "3-3"
+        },
+        {
+         "name": "Road",
+         "type": "road",
+         "summary": "8-3"
+        }
+       ],
+       "leaders": [
+        {
+         "name": "pointsPerGame",
+         "displayName": "Points Per Game",
+         "shortDisplayName": "PPG",
+         "abbreviation": "PTS",
+         "leaders": [
+          {
+           "displayValue": "14.1",
+           "value": 14.117647171020508,
+           "athlete": {
+            "id": "5107199",
+            "fullName": "Daniss Jenkins",
+            "displayName": "Daniss Jenkins",
+            "shortName": "D. Jenkins",
+            "links": [
+             {
+              "rel": [
+               "playercard",
+               "desktop",
+               "athlete"
+              ],
+              "href": "https://www.espn.com/nba/player/_/id/5107199/daniss-jenkins"
+             }
+            ],
+            "headshot": "https://a.espncdn.com/i/headshots/nba/players/full/5107199.png",
+            "jersey": "24",
+            "position": {
+             "abbreviation": "G"
+            },
+            "team": {
+             "id": "8"
+            },
+            "active": true
+           },
+           "team": {
+            "id": "8"
+           }
+          }
+         ]
+        },
+        {
+         "name": "reboundsPerGame",
+         "displayName": "Rebounds Per Game",
+         "shortDisplayName": "RPG",
+         "abbreviation": "REB",
+         "leaders": [
+          {
+           "displayValue": "8.7",
+           "value": 8.6875,
+           "athlete": {
+            "id": "4684742",
+            "fullName": "Ausar Thompson",
+            "displayName": "Ausar Thompson",
+            "shortName": "A. Thompson",
+            "links": [
+             {
+              "rel": [
+               "playercard",
+               "desktop",
+               "athlete"
+              ],
+              "href": "https://www.espn.com/nba/player/_/id/4684742/ausar-thompson"
+             }
+            ],
+            "headshot": "https://a.espncdn.com/i/headshots/nba/players/full/4684742.png",
+            "jersey": "9",
+            "position": {
+             "abbreviation": "G"
+            },
+            "team": {
+             "id": "8"
+            },
+            "active": true
+           },
+           "team": {
+            "id": "8"
+           }
+          }
+         ]
+        },
+        {
+         "name": "assistsPerGame",
+         "displayName": "Assists Per Game",
+         "shortDisplayName": "APG",
+         "abbreviation": "AST",
+         "leaders": [
+          {
+           "displayValue": "5.4",
+           "value": 5.4375,
+           "athlete": {
+            "id": "4684742",
+            "fullName": "Ausar Thompson",
+            "displayName": "Ausar Thompson",
+            "shortName": "A. Thompson",
+            "links": [
+             {
+              "rel": [
+               "playercard",
+               "desktop",
+               "athlete"
+              ],
+              "href": "https://www.espn.com/nba/player/_/id/4684742/ausar-thompson"
+             }
+            ],
+            "headshot": "https://a.espncdn.com/i/headshots/nba/players/full/4684742.png",
+            "jersey": "9",
+            "position": {
+             "abbreviation": "G"
+            },
+            "team": {
+             "id": "8"
+            },
+            "active": true
+           },
+           "team": {
+            "id": "8"
+           }
+          }
+         ]
+        },
+        {
+         "name": "rating",
+         "displayName": "Rating",
+         "shortDisplayName": "RAT",
+         "abbreviation": "RAT",
+         "leaders": [
+          {
+           "displayValue": "10.8 PPG, 8.7 RPG, 5.4 APG, 1.6 SPG, 1.0 BPG",
+           "value": 29.962499618530273,
+           "athlete": {
+            "id": "4684742",
+            "fullName": "Ausar Thompson",
+            "displayName": "Ausar Thompson",
+            "shortName": "A. Thompson",
+            "links": [
+             {
+              "rel": [
+               "playercard",
+               "desktop",
+               "athlete"
+              ],
+              "href": "https://www.espn.com/nba/player/_/id/4684742/ausar-thompson"
+             }
+            ],
+            "headshot": "https://a.espncdn.com/i/headshots/nba/players/full/4684742.png",
+            "jersey": "9",
+            "position": {
+             "abbreviation": "G"
+            },
+            "team": {
+             "id": "8"
+            },
+            "active": true
+           },
+           "team": {
+            "id": "8"
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "15",
+       "uid": "s:40~l:46~t:15",
+       "type": "team",
+       "order": 1,
+       "homeAway": "away",
+       "team": {
+        "id": "15",
+        "uid": "s:40~l:46~t:15",
+        "location": "Milwaukee",
+        "name": "Bucks",
+        "abbreviation": "MIL",
+        "displayName": "Milwaukee Bucks",
+        "shortDisplayName": "Bucks",
+        "color": "00471b",
+        "alternateColor": "eee1c6",
+        "isActive": true,
+        "venue": {
+         "id": "2099"
+        },
+        "links": [
+         {
+          "rel": [
+           "clubhouse",
+           "desktop",
+           "team"
+          ],
+          "href": "https://www.espn.com/nba/team/_/name/mil/milwaukee-bucks",
+          "text": "Clubhouse",
+          "isExternal": false,
+          "isPremium": false
+         },
+         {
+          "rel": [
+           "roster",
+           "desktop",
+           "team"
+          ],
+          "href": "https://www.espn.com/nba/team/roster/_/name/mil/milwaukee-bucks",
+          "text": "Roster",
+          "isExternal": false,
+          "isPremium": false
+         },
+         {
+          "rel": [
+           "roster",
+           "sportscenter",
+           "app",
+           "team"
+          ],
+          "href": "sportscenter://x-callback-url/showClubhouse?uid=s:40~l:46~t:15&section=roster",
+          "text": "Roster",
+          "isExternal": false,
+          "isPremium": false
+         },
+         {
+          "rel": [
+           "stats",
+           "desktop",
+           "team"
+          ],
+          "href": "https://www.espn.com/nba/team/stats/_/name/mil/milwaukee-bucks",
+          "text": "Statistics",
+          "isExternal": false,
+          "isPremium": false
+         },
+         {
+          "rel": [
+           "stats",
+           "sportscenter",
+           "app",
+           "team"
+          ],
+          "href": "sportscenter://x-callback-url/showClubhouse?uid=s:40~l:46~t:15&section=stats",
+          "text": "Statistics",
+          "isExternal": false,
+          "isPremium": false
+         },
+         {
+          "rel": [
+           "schedule",
+           "desktop",
+           "team"
+          ],
+          "href": "https://www.espn.com/nba/team/schedule/_/name/mil",
+          "text": "Schedule",
+          "isExternal": false,
+          "isPremium": false
+         },
+         {
+          "rel": [
+           "schedule",
+           "sportscenter",
+           "app",
+           "team"
+          ],
+          "href": "sportscenter://x-callback-url/showClubhouse?uid=s:40~l:46~t:15&section=scores",
+          "text": "Schedule",
+          "isExternal": false,
+          "isPremium": false
+         }
+        ],
+        "logo": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/mil.png",
+        "logoDark": "https://a.espncdn.com/i/teamlogos/nba/500-dark/scoreboard/mil.png"
+       },
+       "score": "0",
+       "statistics": [
+        {
+         "name": "rebounds",
+         "abbreviation": "REB",
+         "displayValue": "848"
+        },
+        {
+         "name": "avgRebounds",
+         "abbreviation": "REB",
+         "displayValue": "44.6"
+        },
+        {
+         "name": "assists",
+         "abbreviation": "AST",
+         "displayValue": "469",
+         "rankDisplayValue": "Tied-4th"
+        },
+        {
+         "name": "fieldGoalsAttempted",
+         "abbreviation": "FGA",
+         "displayValue": "1692",
+         "rankDisplayValue": "Tied-1st"
+        },
+        {
+         "name": "fieldGoalsMade",
+         "abbreviation": "FGM",
+         "displayValue": "738",
+         "rankDisplayValue": "4th"
+        },
+        {
+         "name": "fieldGoalPct",
+         "abbreviation": "FG%",
+         "displayValue": "43.6",
+         "rankDisplayValue": "5th"
+        },
+        {
+         "name": "freeThrowPct",
+         "abbreviation": "FT%",
+         "displayValue": "75.2",
+         "rankDisplayValue": "5th"
+        },
+        {
+         "name": "freeThrowsAttempted",
+         "abbreviation": "FTA",
+         "displayValue": "419",
+         "rankDisplayValue": "4th"
+        },
+        {
+         "name": "freeThrowsMade",
+         "abbreviation": "FTM",
+         "displayValue": "315",
+         "rankDisplayValue": "5th"
+        },
+        {
+         "name": "points",
+         "abbreviation": "PTS",
+         "displayValue": "2072",
+         "rankDisplayValue": "3rd"
+        },
+        {
+         "name": "threePointPct",
+         "abbreviation": "3P%",
+         "displayValue": "34.5",
+         "rankDisplayValue": "3rd"
+        },
+        {
+         "name": "threePointFieldGoalsAttempted",
+         "abbreviation": "3PA",
+         "displayValue": "814",
+         "rankDisplayValue": "1st"
+        },
+        {
+         "name": "threePointFieldGoalsMade",
+         "abbreviation": "3PM",
+         "displayValue": "281",
+         "rankDisplayValue": "1st"
+        },
+        {
+         "name": "avgPoints",
+         "abbreviation": "PTS",
+         "displayValue": "109.1"
+        },
+        {
+         "name": "avgAssists",
+         "abbreviation": "AST",
+         "displayValue": "24.7"
+        },
+        {
+         "name": "threePointFieldGoalPct",
+         "abbreviation": "3P%",
+         "displayValue": "34.5",
+         "rankDisplayValue": "1st"
+        }
+       ],
+       "records": [
+        {
+         "name": "overall",
+         "abbreviation": "Total",
+         "type": "total",
+         "summary": "2-17"
+        },
+        {
+         "name": "Home",
+         "type": "home",
+         "summary": "1-9"
+        },
+        {
+         "name": "Road",
+         "type": "road",
+         "summary": "1-8"
+        }
+       ],
+       "leaders": [
+        {
+         "name": "pointsPerGame",
+         "displayName": "Points Per Game",
+         "shortDisplayName": "PPG",
+         "abbreviation": "PTS",
+         "leaders": [
+          {
+           "displayValue": "22.3",
+           "value": 22.27777862548828,
+           "athlete": {
+            "id": "4395725",
+            "fullName": "Tyler Herro",
+            "displayName": "Tyler Herro",
+            "shortName": "T. Herro",
+            "links": [
+             {
+              "rel": [
+               "playercard",
+               "desktop",
+               "athlete"
+              ],
+              "href": "https://www.espn.com/nba/player/_/id/4395725/tyler-herro"
+             }
+            ],
+            "headshot": "https://a.espncdn.com/i/headshots/nba/players/full/4395725.png",
+            "jersey": "11",
+            "position": {
+             "abbreviation": "G"
+            },
+            "team": {
+             "id": "15"
+            },
+            "active": true
+           },
+           "team": {
+            "id": "15"
+           }
+          }
+         ]
+        },
+        {
+         "name": "reboundsPerGame",
+         "displayName": "Rebounds Per Game",
+         "shortDisplayName": "RPG",
+         "abbreviation": "REB",
+         "leaders": [
+          {
+           "displayValue": "6.7",
+           "value": 6.736842155456543,
+           "athlete": {
+            "id": "5105623",
+            "fullName": "Kel'el Ware",
+            "displayName": "Kel'el Ware",
+            "shortName": "K. Ware",
+            "links": [
+             {
+              "rel": [
+               "playercard",
+               "desktop",
+               "athlete"
+              ],
+              "href": "https://www.espn.com/nba/player/_/id/5105623/kelel-ware"
+             }
+            ],
+            "headshot": "https://a.espncdn.com/i/headshots/nba/players/full/5105623.png",
+            "jersey": "9",
+            "position": {
+             "abbreviation": "C"
+            },
+            "team": {
+             "id": "15"
+            },
+            "active": true
+           },
+           "team": {
+            "id": "15"
+           }
+          }
+         ]
+        },
+        {
+         "name": "assistsPerGame",
+         "displayName": "Assists Per Game",
+         "shortDisplayName": "APG",
+         "abbreviation": "AST",
+         "leaders": [
+          {
+           "displayValue": "4.6",
+           "value": 4.55555534362793,
+           "athlete": {
+            "id": "4395725",
+            "fullName": "Tyler Herro",
+            "displayName": "Tyler Herro",
+            "shortName": "T. Herro",
+            "links": [
+             {
+              "rel": [
+               "playercard",
+               "desktop",
+               "athlete"
+              ],
+              "href": "https://www.espn.com/nba/player/_/id/4395725/tyler-herro"
+             }
+            ],
+            "headshot": "https://a.espncdn.com/i/headshots/nba/players/full/4395725.png",
+            "jersey": "11",
+            "position": {
+             "abbreviation": "G"
+            },
+            "team": {
+             "id": "15"
+            },
+            "active": true
+           },
+           "team": {
+            "id": "15"
+           }
+          }
+         ]
+        },
+        {
+         "name": "rating",
+         "displayName": "Rating",
+         "shortDisplayName": "RAT",
+         "abbreviation": "RAT",
+         "leaders": [
+          {
+           "displayValue": "22.3 PPG, 4.4 RPG, 4.6 APG, 1.1 SPG, 0.2 BPG",
+           "value": 35.122222900390625,
+           "athlete": {
+            "id": "4395725",
+            "fullName": "Tyler Herro",
+            "displayName": "Tyler Herro",
+            "shortName": "T. Herro",
+            "links": [
+             {
+              "rel": [
+               "playercard",
+               "desktop",
+               "athlete"
+              ],
+              "href": "https://www.espn.com/nba/player/_/id/4395725/tyler-herro"
+             }
+            ],
+            "headshot": "https://a.espncdn.com/i/headshots/nba/players/full/4395725.png",
+            "jersey": "11",
+            "position": {
+             "abbreviation": "G"
+            },
+            "team": {
+             "id": "15"
+            },
+            "active": true
+           },
+           "team": {
+            "id": "15"
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "status": {
+      "clock": 0.0,
+      "displayClock": "0.0",
+      "period": 0,
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "description": "Scheduled",
+       "detail": "Fri, November 27th at 7:30 PM EST",
+       "shortDetail": "11/27 - 7:30 PM EST"
+      }
+     },
+     "broadcasts": [
+      {
+       "market": "away",
+       "names": [
+        "MyMi",
+        "Bucks App"
+       ]
+      }
+     ],
+     "format": {
+      "regulation": {
+       "periods": 4
+      }
+     },
+     "tickets": [
+      {
+       "summary": "Tickets as low as $41",
+       "numberAvailable": 2020,
+       "links": [
+        {
+         "href": "https://www.vividseats.com/detroit-pistons-tickets-little-caesars-arena-10-30-2026--sports-nba-basketball/production/7418559?wsUser=717"
+        },
+        {
+         "href": "https://www.vividseats.com/little-caesars-arena-tickets/venue/16388?wsUser=717"
+        }
+       ]
+      }
+     ],
+     "startDate": "2026-11-28T00:30Z",
+     "broadcast": "",
+     "geoBroadcasts": [
+      {
+       "type": {
+        "id": "1",
+        "shortName": "TV"
+       },
+       "market": {
+        "id": "3",
+        "type": "Away"
+       },
+       "media": {
+        "shortName": "MyMi"
+       },
+       "lang": "en",
+       "region": "us"
+      },
+      {
+       "type": {
+        "id": "4",
+        "shortName": "Streaming"
+       },
+       "market": {
+        "id": "3",
+        "type": "Away"
+       },
+       "media": {
+        "shortName": "Bucks App"
+       },
+       "lang": "en",
+       "region": "us"
+      }
+     ],
+     "odds": [
+      {
+       "provider": {
+        "id": "100",
+        "name": "Draft Kings",
+        "priority": 1,
+        "logos": [
+         {
+          "href": "https://a.espncdn.com/i/betting/Draftkings_Light.svg",
+          "rel": [
+           "light"
+          ]
+         },
+         {
+          "href": "https://a.espncdn.com/i/betting/Draftkings_Dark.svg",
+          "rel": [
+           "dark"
+          ]
+         }
+        ]
+       },
+       "details": "DET -8.5",
+       "overUnder": 218.5,
+       "spread": -8.5,
+       "awayTeamOdds": {
+        "favorite": false,
+        "underdog": true,
+        "team": {
+         "id": "15",
+         "uid": "s:40~l:46~t:15",
+         "abbreviation": "MIL",
+         "name": "Bucks",
+         "displayName": "Milwaukee Bucks",
+         "logo": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/mil.png"
+        },
+        "favoriteAtOpen": false
+       },
+       "homeTeamOdds": {
+        "favorite": true,
+        "underdog": false,
+        "team": {
+         "id": "8",
+         "uid": "s:40~l:46~t:8",
+         "abbreviation": "DET",
+         "name": "Pistons",
+         "displayName": "Detroit Pistons",
+         "logo": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/det.png"
+        },
+        "favoriteAtOpen": true
+       },
+       "moneyline": {
+        "displayName": "Moneyline",
+        "shortDisplayName": "ML",
+        "home": {
+         "close": {
+          "odds": "-395",
+          "link": {
+           "language": "en-US",
+           "rel": [
+            "home",
+            "desktop",
+            "bets",
+            "draft-kings"
+           ],
+           "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F35086684%3Foutcomes%3D0ML87414234_1",
+           "text": "Home Bet",
+           "shortText": "Home Bet",
+           "isExternal": true,
+           "isPremium": false,
+           "tracking": {
+            "campaign": "betting-integrations",
+            "tags": {
+             "league": "nba",
+             "sport": "basketball",
+             "gameId": 401909327,
+             "betSide": "home",
+             "betType": "straight"
+            }
+           }
+          }
+         },
+         "open": {
+          "odds": "-561"
+         }
+        },
+        "away": {
+         "close": {
+          "odds": "+312",
+          "link": {
+           "language": "en-US",
+           "rel": [
+            "away",
+            "desktop",
+            "bets",
+            "draft-kings"
+           ],
+           "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F35086684%3Foutcomes%3D0ML87414234_3",
+           "text": "Away Bet",
+           "shortText": "Away Bet",
+           "isExternal": true,
+           "isPremium": false,
+           "tracking": {
+            "campaign": "betting-integrations",
+            "tags": {
+             "league": "nba",
+             "sport": "basketball",
+             "gameId": 401909327,
+             "betSide": "away",
+             "betType": "straight"
+            }
+           }
+          }
+         },
+         "open": {
+          "odds": "+420"
+         }
+        }
+       },
+       "pointSpread": {
+        "displayName": "Spread",
+        "shortDisplayName": "Spread",
+        "home": {
+         "close": {
+          "line": "-8.5",
+          "odds": "-112",
+          "link": {
+           "language": "en-US",
+           "rel": [
+            "homeSpread",
+            "desktop",
+            "bets"
+           ],
+           "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F35086684%3Foutcomes%3D0HC87414234N850_1",
+           "text": "Home Point Spread",
+           "shortText": "Home Point Spread",
+           "isExternal": true,
+           "isPremium": false,
+           "tracking": {
+            "campaign": "betting-integrations",
+            "tags": {
+             "league": "nba",
+             "sport": "basketball",
+             "gameId": 401909327,
+             "betSide": "none",
+             "betType": "straight",
+             "betDetails": "Spread:DET-8.5"
+            }
+           }
+          }
+         },
+         "open": {
+          "line": "-11.5",
+          "odds": "-110"
+         }
+        },
+        "away": {
+         "close": {
+          "line": "+8.5",
+          "odds": "-108",
+          "link": {
+           "language": "en-US",
+           "rel": [
+            "awaySpread",
+            "desktop",
+            "bets"
+           ],
+           "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F35086684%3Foutcomes%3D0HC87414234P850_3",
+           "text": "Away Point Spread",
+           "shortText": "Away Point Spread",
+           "isExternal": true,
+           "isPremium": false,
+           "tracking": {
+            "campaign": "betting-integrations",
+            "tags": {
+             "league": "nba",
+             "sport": "basketball",
+             "gameId": 401909327,
+             "betSide": "none",
+             "betType": "straight",
+             "betDetails": "Spread:MIL+8.5"
+            }
+           }
+          }
+         },
+         "open": {
+          "line": "+11.5",
+          "odds": "-110"
+         }
+        }
+       },
+       "total": {
+        "displayName": "Total",
+        "shortDisplayName": "Total",
+        "over": {
+         "close": {
+          "line": "o218.5",
+          "odds": "-113",
+          "link": {
+           "language": "en-US",
+           "rel": [
+            "over",
+            "desktop",
+            "bets"
+           ],
+           "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F35086684%3Foutcomes%3D0OU87414234O21850_1",
+           "text": "Over Odds",
+           "shortText": "Over Odds",
+           "isExternal": true,
+           "isPremium": false,
+           "tracking": {
+            "campaign": "betting-integrations",
+            "tags": {
+             "league": "nba",
+             "sport": "basketball",
+             "gameId": 401909327,
+             "betSide": "over",
+             "betType": "straight",
+             "betDetails": "Over:218.5"
+            }
+           }
+          }
+         },
+         "open": {
+          "line": "o221.5",
+          "odds": "-110"
+         }
+        },
+        "under": {
+         "close": {
+          "line": "u218.5",
+          "odds": "-107",
+          "link": {
+           "language": "en-US",
+           "rel": [
+            "under",
+            "desktop",
+            "bets"
+           ],
+           "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F35086684%3Foutcomes%3D0OU87414234U21850_3",
+           "text": "Under Odds",
+           "shortText": "Under Odds",
+           "isExternal": true,
+           "isPremium": false,
+           "tracking": {
+            "campaign": "betting-integrations",
+            "tags": {
+             "league": "nba",
+             "sport": "basketball",
+             "gameId": 401909327,
+             "betSide": "under",
+             "betType": "straight",
+             "betDetails": "Under:218.5"
+            }
+           }
+          }
+         },
+         "open": {
+          "line": "u221.5",
+          "odds": "-110"
+         }
+        }
+       },
+       "link": {
+        "language": "en-US",
+        "rel": [
+         "game",
+         "desktop",
+         "bets"
+        ],
+        "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F35086684",
+        "text": "See More Odds",
+        "shortText": "Game",
+        "isExternal": true,
+        "isPremium": false,
+        "tracking": {
+         "campaign": "betting-integrations",
+         "tags": {
+          "league": "nba",
+          "sport": "basketball",
+          "gameId": 401909327,
+          "betSide": "none",
+          "betType": "straight"
+         }
+        }
+       },
+       "header": {
+        "logo": {
+         "dark": "https://a.espncdn.com/i/espnbet/dark/espn-bet-square-off.svg",
+         "light": "https://a.espncdn.com/i/espnbet/espn-bet-square-off.svg",
+         "exclusivesLogoDark": "https://a.espncdn.com/i/espnbet/espn-bet-square-mint.svg",
+         "exclusivesLogoLight": "https://a.espncdn.com/i/espnbet/espn-bet-square-mint.svg"
+        },
+        "text": "Game Odds"
+       },
+       "footer": {
+        "disclaimer": "GAMBLING PROBLEM? CALL 1-800-GAMBLER or 1-800-MY-RESET, (800) 327-5050 or visit gamblinghelplinema.org (MA). Call 877-8-HOPENY/text HOPENY (467369) (NY). Call 888-789-7777/visit ccpg.org (CT), or visit www.mdgamblinghelp.org (MD), 1-800-981-0023 (PR). 21+ and present in most states. (18+ DC/KY/NH/PR/WY). Void in ONT. Eligibility restrictions apply. Terms: draftkings.com/sportsbook. On behalf of Boot Hill Casino (KS). Pass-thru of per wager tax may apply in IL."
+       }
+      }
+     ],
+     "highlights": []
+    }
+   ],
+   "links": [
+    {
+     "language": "en-US",
+     "rel": [
+      "summary",
+      "desktop",
+      "event"
+     ],
+     "href": "https://www.espn.com/nba/game/_/gameId/401909327/bucks-pistons",
+     "text": "Gamecast",
+     "shortText": "Gamecast",
+     "isExternal": false,
+     "isPremium": false
+    }
+   ],
+   "status": {
+    "clock": 0.0,
+    "displayClock": "0.0",
+    "period": 0,
+    "type": {
+     "id": "1",
+     "name": "STATUS_SCHEDULED",
+     "state": "pre",
+     "completed": false,
+     "description": "Scheduled",
+     "detail": "Fri, November 27th at 7:30 PM EST",
+     "shortDetail": "11/27 - 7:30 PM EST"
+    }
+   }
+  }
+ ],
+ "provider": {
+  "id": "100",
+  "name": "Draft Kings",
+  "priority": 1,
+  "logos": [
+   {
+    "href": "https://a.espncdn.com/i/betting/Draftkings_Light.svg",
+    "rel": [
+     "light"
+    ]
+   },
+   {
+    "href": "https://a.espncdn.com/i/betting/Draftkings_Dark.svg",
+    "rel": [
+     "dark"
+    ]
+   }
+  ],
+  "displayName": "Draft Kings"
+ }
+}
