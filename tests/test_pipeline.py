@@ -1,8 +1,11 @@
 """Recorder output -> curation, end to end against the fake Kalshi WebSocket."""
 
 import asyncio
+from datetime import date, timedelta
 
-from knba.data.curate import curate_day
+import polars as pl
+
+from knba.data.curate import curate_day, load_seed
 from knba.recorder.kalshi_ws import KalshiWsRecorder
 from knba.recorder.stats import Stats
 from knba.recorder.writer import RawWriter
@@ -43,7 +46,16 @@ async def test_recorded_stream_curates_with_gap_and_reconnect(cfg, signer):  # n
     s = curate_day(cfg, day)
     assert s["counts"]["invalidate.gap"] == 1
     assert s["counts"]["invalidate.connect"] == 2
-    # conn1: 2 initial + 2 resync (server drops before M-C is added); conn2: 3 initial
-    assert s["counts"]["msg.orderbook_snapshot"] == 7
-    # after the reconnect snapshots every book is valid again; deltas were applied
+    # conn1 sends 2 initial + resync snapshots (M-C may or may not be added before the forced
+    # drop: a legitimate race), conn2 sends 3 initial. So 7..9, never fewer.
+    assert 7 <= s["counts"]["msg.orderbook_snapshot"] <= 9
+    # after the reconnect snapshots every market's book is valid again; deltas were applied
     assert s["rows"]["book_events"] > 0 and s["counts"].get("bad.orderbook_delta", 0) == 0
+    # Stopping the recorder writes close/disconnect events, which (correctly) leave every book
+    # invalid at end of stream; all three must still be known, rebuilt from conn2's snapshots.
+    books = load_seed(cfg, (date.fromisoformat(day) + timedelta(days=1)).isoformat())
+    assert {m for m, b in books.items() if b.known} == {"M-A", "M-B", "M-C"}
+    assert not any(b.valid for b in books.values())
+    tob = pl.read_parquet(cfg.path("curated") / "kalshi" / "top_of_book" / f"date={day}.parquet")
+    last = tob.group_by("market").agg(pl.col("valid").last())
+    assert dict(last.iter_rows()) == {"M-A": True, "M-B": True, "M-C": True}
