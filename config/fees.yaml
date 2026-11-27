@@ -1,0 +1,32 @@
+# Kalshi trading fees. The only source of fee constants in this repo (CLAUDE.md); consumed by
+# sim/fees.py (M4). Values are decimal strings, parsed with Decimal.
+source: https://kalshi.com/docs/kalshi-fee-schedule.pdf
+rounding_source: https://docs.kalshi.com/getting_started/fee_rounding.md
+checked: 2026-11-27
+# The 0.07 / 0.0175 coefficients have not been read from the PDF first-hand (kalshi.com returned
+# HTTP 429 on 2026-11-27); they match third-party summaries. Flip to true once verified.
+verified: false
+
+# fee = ceil_to(trade_fee_quantum, coef * multiplier * contracts * P * (1 - P)), P in dollars.
+fee_types:
+  quadratic:
+    taker_coef: "0.07"
+    maker_coef: "0"
+  quadratic_with_maker_fees:
+    taker_coef: "0.07"
+    maker_coef: "0.0175"       # 0.25 x taker (OpenAPI FeeType description)
+  quadratic_with_combo_maker_fees:
+    taker_coef: "0.07"
+    maker_coef: "0.035"        # 0.5 x taker (OpenAPI FeeType description)
+
+rounding:
+  trade_fee_quantum: "0.000001"
+  balance_precision: "0.0001"  # direct member; "0.01" for FCM / non-direct members
+  per_order_accumulator: true
+
+# Fee type per series comes from production GET /series/{ticker} (fee_type, fee_multiplier),
+# never from demo (demo differs). Observed on production 2026-11-27:
+#   KXNBAGAME, KXNBASPREAD, KXNBATOTAL: quadratic_with_maker_fees, multiplier 1
+#   quarter/half spreads & totals, team totals: quadratic, multiplier 1
+# Explicit overrides (rare); keys are series tickers taken from the API, not guesses.
+series_overrides: {}

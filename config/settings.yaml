@@ -1,0 +1,82 @@
+# Runtime settings. Secrets come from the environment / .env, never from this file.
+# Relative paths are resolved against the repo root (the parent of this config/ dir).
+
+paths:
+  raw: data/raw          # immutable, append-only (CLAUDE.md)
+  spool: data/spool      # files being written this hour; finalized into raw/ on roll
+  curated: data/curated
+  state: data/state      # ledgers, heartbeat, discovery cache (mutable, not raw)
+
+kalshi:
+  prod_rest: https://external-api.kalshi.com/trade-api/v2
+  demo_rest: https://external-api.demo.kalshi.co/trade-api/v2
+  prod_ws: wss://external-api-ws.kalshi.com/trade-api/ws/v2
+  demo_ws: wss://external-api-ws.demo.kalshi.co/trade-api/ws/v2
+  rest_timeout_s: 20
+  public_max_rps: 8        # self-imposed cap on unauthenticated REST calls
+
+discovery:
+  category: Sports
+  tags: [Basketball]
+  # Cheap prefilter on series titles (regex, case-insensitive). The authoritative filter is the
+  # event's product_metadata.competition below. No tickers are hardcoded anywhere.
+  series_title_include: '\b(NBA|Pro Basketball)\b'
+  series_title_exclude: "Women|WNBA|College|NCAA"
+  competition: "Pro Basketball (M)"
+  scopes_include: []       # empty = every series scope (game, spread, total, props, futures...)
+  refresh_seconds: 600
+
+recorder:
+  channels: [orderbook_delta, ticker, trade, market_lifecycle_v2]
+  subscribe_chunk: 250             # tickers per subscribe/add_markets command
+  subscribe_chunk_delay_s: 0.25    # spacing between chunks (API error 27 = too fast)
+  ping_interval_s: 20
+  reconnect_backoff_initial_s: 1
+  reconnect_backoff_max_s: 60
+  fsync_interval_s: 2
+
+odds:
+  espn:
+    enabled: true
+    url: https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard
+    interval_live_s: 25        # any game in progress
+    interval_near_s: 60        # a game starts within near_window_hours
+    interval_idle_s: 600
+    near_window_hours: 6
+  odds_api:
+    enabled: true              # no-op without ODDS_API_KEY
+    base_url: https://api.the-odds-api.com/v4
+    sport: basketball_nba
+    regions: us
+    markets: h2h               # 1 credit per call on the free plan
+    daily_credit_budget: 16    # free plan = 500 credits / month
+    min_interval_s: 3600       # spread the budget across the day
+    only_when_games_within_hours: 6
+
+pbp:
+  nba_api:
+    enabled: true
+    scoreboard_interval_s: 30
+    pbp_interval_s: 8
+    timeout_s: 15
+  kalshi_live:
+    enabled: true
+    interval_idle_s: 300
+    interval_live_s: 10
+    game_stats: true           # also record /live_data/milestone/{id}/game_stats while live
+    lookback_hours: 6
+    lookahead_hours: 36
+
+health:
+  heartbeat_interval_s: 30
+  min_free_disk_gb: 2
+  stale_after_s:               # alert if a source has produced nothing for this long
+    kalshi_ws: 120
+    espn: 1800
+    nba: 1800
+
+curate:
+  tob_window_ms: 1000          # ticker-vs-book check tolerance window
+
+backtest:
+  holdout_days: 14             # most recent N days of recorded games; only run/backtest.py --holdout reads it

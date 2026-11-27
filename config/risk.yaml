@@ -1,0 +1,6 @@
+# Risk limits for strategies (M4+). M0/M1 place no orders; every limit is zero until set
+# deliberately in a later milestone.
+max_contracts_per_market: 0
+max_contracts_per_game: 0
+max_open_orders: 0
+max_daily_loss_dollars: "0"
