@@ -1,0 +1,136 @@
+# Decisions and verified facts
+
+Each entry has a date and the source it was checked against. "Verified" means checked against the live API, the official docs, or the upstream source on that date. Re-check anything older than a few months before relying on it.
+
+---
+
+## D1. Recorder uses a read-only production API key (2026-11-27)
+
+**Finding.** The Kalshi WebSocket rejects unauthenticated handshakes on production and demo (`HTTP 401 {"code":"token_authentication_failure"}`), including connections that only want public channels. Docs: *"Authentication is required to establish the connection… Some channels carry only public market data, but the connection itself still requires authentication."*
+Sources: live handshake to `wss://external-api-ws.kalshi.com/trade-api/ws/v2` and `wss://external-api-ws.demo.kalshi.co/trade-api/ws/v2` on 2026-11-27; https://docs.kalshi.com/asyncapi.yaml (`channels.root`).
+
+**Decision (approved by the project owner on 2026-11-27).** The recorder authenticates the WebSocket with a production key created with `scopes: ["read"]` only.
+- Placing, amending or cancelling orders requires `write::trade`; a `read`-only key gets `403 insufficient_scope` from the exchange (https://docs.kalshi.com/getting_started/api_keys.md, "Scopes"). The exchange itself enforces read-only access.
+- At startup the recorder calls `GET /api_keys` and **refuses to run if the key holds any `write` scope** (`knba.clients.kalshi.assert_read_only_key`).
+- Env vars: `KALSHI_PROD_READ_API_KEY_ID`, `KALSHI_PROD_READ_PRIVATE_KEY_PATH`. There is no variable for a production trading key.
+- CLAUDE.md still says "no keys needed" for production market data. The tool permissions blocked an automated edit to that guardrail line, so a human has to update it. Suggested text is in `reports/M0_M1.md`.
+
+Rejected alternative: public REST polling of order books. It has no deltas and is limited by per-IP rate limits, so it can't produce the L2 data M4 needs.
+
+## D2. Kalshi client stack (2026-11-27)
+
+| Use | Implementation | Why |
+|---|---|---|
+| Public REST (prod and demo) | thin `httpx` client in `knba.clients.kalshi` | pykalshi's constructor raises without a key and private key, so it cannot do keyless reads. |
+| WebSocket recording | own loop on `websockets` + RSA-PSS signing | Raw frames must be logged verbatim with ns receive time. pykalshi's `Feed` parses frames into models and has no `seq` gap detection. |
+| Authenticated demo REST | `pykalshi` 2.0.0 with `demo=True` | Supported upstream (`DEMO_API_BASE = https://external-api.demo.kalshi.co/trade-api/v2`). Not used in M0/M1 apart from wiring. |
+
+Official SDK fallback in PLAN.md is no longer viable. `kalshi-python` is stale (2.1.4, 2025-09) and was replaced by `kalshi_python_sync`/`kalshi_python_async` (3.38.0, 2026-11-26), which are `LicenseRef-Proprietary` and need Python ≥3.13.
+Sources: PyPI JSON API; https://github.com/ArshKA/pykalshi (`pykalshi/_base.py`, `pykalshi/feed.py`, commit at 2026-07-29).
+
+## D3. Dependency check (2026-11-27)
+
+| Dependency | Version / install | License | Plan assumption | Verified result |
+|---|---|---|---|---|
+| pykalshi | 2.0.0, PyPI | MIT | demo support undocumented | `demo=True` and `api_base=` both supported. Feed reconnects with backoff (0.5s→30s) and replays subscriptions, but does not check `seq`. Prices are fixed-point dollar strings. |
+| PredictionMarketBench (Oddpool) | git, head `611d669` (2026-01-26) | **MIT declared in `pyproject.toml` and README, but no LICENSE file in the repo** | MIT, keep LICENSE | Plan for M4: record the license declaration and commit in `VENDORED.md` and ask upstream to add a LICENSE file before vendoring. Its `maker_queue.py` is FIFO behind displayed size (`env_ahead`), not pro-rata as its README says. Fees are hardcoded to Oct 2025 (taker 0.07, maker 0.0175). |
+| jon-becker/prediction-market-analysis | git | MIT (code); **no data license stated** | ~36 GiB dataset, `Analysis` base class | `data.tar.zst` is 36,020,641,508 bytes, `Last-Modified: 2026-02-05`. Trades schema includes `taker_side`. `src/common/analysis.py` defines `Analysis(ABC)`. Backfill must cover 2026-02 onward. |
+| shin | 0.2.2, PyPI | MIT (GitHub; PyPI metadata empty) | Shin for 2-way markets | `shin.calculate_implied_probabilities(odds, full_output=...)`. README confirms Shin equals additive with two outcomes. |
+| penaltyblog | 1.13.2, PyPI | MIT | `penaltyblog.implied` | Module exists, but the package pulls plotly, kaleido, cython, statsbombpy and more. **Decision (approved):** drop it; implement the power method in `models/devig.py` (M3) with tests. |
+| nba_api | 1.12.0, PyPI | MIT | live CDN usually works | `cdn.nba.com` returned an Akamai 403 to this dev Mac on 2026-11-27. v1.11.6 (2026-10-22, PR #716) changed the browser headers it sends. **Decision (approved):** record a second source too (Kalshi live data, see D6) and measure both from the VM. |
+| The Odds API v4 | HTTP | commercial | paid for history | Confirmed costs, see Q5. |
+
+Sources: PyPI JSON for each package; GitHub API (`repos/<owner>/<repo>`, trees, contents) on 2026-11-27; `curl -I https://s3.jbecker.dev/data.tar.zst`.
+
+## D4. Internal units (2026-11-27)
+
+The API uses fixed-point strings: prices are 4-decimal dollars (`"0.4000"`), sizes are 2-decimal **fractional** contracts (`"26315.24"`). Internally:
+- price: `int` in 1/10,000 dollar (`PRICE_SCALE = 10_000`), so 40c = `4000`;
+- size: `int` in 1/100 contract (`SIZE_SCALE = 100`).
+Parsing goes through `knba.money` with `Decimal` and rejects values with more precision than the scale. No floats.
+Source: https://docs.kalshi.com/getting_started/fixed_point_migration.md; live `/markets/{ticker}/orderbook` response.
+
+## D5. NBA market discovery rule (2026-11-27)
+
+No hardcoded tickers. Two stages:
+1. `GET /series?category=Sports&tags=Basketball`, then a configurable title regex prefilter (`discovery.series_title_include` / `series_title_exclude`). This narrowed 767 series to 285 on 2026-11-27.
+2. For each candidate series, `GET /events?series_ticker=…&status=open&with_nested_markets=true`. Keep events whose `product_metadata.competition == "Pro Basketball (M)"`. This field is the authoritative filter and separates the NBA from WNBA ("Pro Basketball (W)") and college.
+
+Result on 2026-11-27: 120 series, ~10,200 open markets (game, spread, total, quarter/half lines, team totals, player props, futures). **Decision (approved):** record all of them; `discovery.scopes_include` can narrow later. One WS connection holds up to 500,000 markets per `orderbook_delta` subscription. Markets are added in chunks because of error 27 ("sent too fast").
+Series records don't carry `competition` (`include_product_metadata=true` returns only `scope`), so the event-level check is required.
+
+## D6. Game-state sources (2026-11-27)
+
+- `nba_api.live.nba.endpoints` (`scoreboard.ScoreBoard`, `playbyplay.PlayByPlay`) → `data/raw/nba/`.
+- Kalshi public live data (no key): `GET /milestones?category=Sports&competition=Pro Basketball (M)&minimum_start_date=…` (type `basketball_game`, links `related_event_tickers`), then `GET /live_data/batch?milestone_ids=…`. This returns score, period, clock, possession, `status`. Provider reported as `statsperform`. Also `GET /live_data/milestone/{id}/game_stats` (play-by-play) → `data/raw/kalshi_live/`.
+
+## D7. WebSocket resync uses in-band `get_snapshot` (2026-11-27)
+
+PLAN.md says to fetch a REST snapshot on a gap. The WS API offers `update_subscription` with `action: get_snapshot`, which returns `orderbook_snapshot` messages on the same stream. Each snapshot replaces the local book and carries the exchange `clock`. That is strictly better ordered than a REST snapshot fetched on a different connection. On a `seq` gap the recorder writes a `gap` event and a `resync_request` event, then requests snapshots for all subscribed markets. On reconnect, a fresh subscription sends initial snapshots. `update_interval_ms` stays `0` (real-time, unconflated).
+Source: https://docs.kalshi.com/asyncapi.yaml, `channels.orderbook_delta`.
+
+## D8. Budget: free, or under $5 total (2026-11-27)
+
+**Owner constraint (2026-11-27):** the whole project must be free, or cost under $5 in total. Every paid tier below is rejected unless that changes.
+
+### Odds sources
+| Source | Cost | Coverage | Role |
+|---|---|---|---|
+| ESPN public scoreboard JSON `site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard` | free, no key | one book (DraftKings on 2026-11-27): moneyline, spread, total, open/close; all games in one request | **primary** live poller, every 60s (25s while games are live) |
+| The Odds API v4, free "Starter" plan | free, 500 credits/month | many US books | **sparse multi-book check**: `markets=h2h`, `regions=us` (1 credit/call), `odds.daily_credit_budget: 16` |
+| The Odds API paid plans | $30–$249/month | | rejected (budget) |
+| SharpAPI / SportsGameOdds / GetOdds free tiers | free | vendor-reported limits: pre-match only, 60s delay or small monthly caps | not used; vendor claims unverified |
+
+Caveats:
+- ESPN's endpoint is unofficial and undocumented: no SLA, and it can change without notice. The poller stores raw JSON and records failures in the health summary. It sends a plain, honest client User-Agent and does not imitate a browser.
+- One book is weaker than a consensus. M3 must report this. Kalshi's own mid stays the fallback fair value (PLAN G3).
+- Odds API costs, for the record (https://the-odds-api.com/liveapi/guides/v4/): live = markets × regions credits; historical = 10 × markets × regions, paid plans only; plans on 2026-11-27 were 500 free, 20K $30, 100K $59, 5M $119, 15M $249 per month.
+- **Historical odds for M2 have no free equivalent** of the Odds API history. Options to evaluate in M2: ESPN past-game summaries (closing lines), and our own recorded ESPN plus free-tier snapshots going forward.
+
+### Hosting for the 24/7 recorder
+| Option | Cost | Notes |
+|---|---|---|
+| Oracle Cloud Always Free, Ampere A1 | free | Allowance reportedly cut to 2 OCPU / 12 GB total (InfoQ, 2026-07); A1 capacity is often unavailable. Always Free AMD E2.1.Micro (1 GB) is the fallback inside Oracle. |
+| Google Cloud free tier e2-micro | free | 1 shared vCPU, 1 GB RAM, 30 GB standard disk, US regions only. Re-check current terms before creating it. |
+| Paid VM | ~$4–6/month | over budget after the first month |
+
+The recorder is sized for a 1 GB / 30 GB machine: streaming writes, hourly gzip roll, a disk-free health check, and `discovery.scopes_include` to narrow which series are recorded if disk fills too fast. Measured disk use per day will be reported after the first day of recording.
+
+Other costs: Kalshi API, nba_api, Kalshi live data, the Becker dataset (download it on the dev Mac, not the VM) and GitHub Actions on a private repo within free minutes are all $0.
+
+---
+
+# PLAN.md section 6 answers
+
+### Q1. Matching priority and queue visibility (2026-11-27)
+**Price-time priority.** Your own orders' queue position is observable via `GET /portfolio/orders/{order_id}/queue_position` and `GET /portfolio/orders/queue_positions` ("determined using a price-time priority"). Other participants' queue positions are not observable; the public book shows aggregate size per price level only.
+Sources: https://docs.kalshi.com/api-reference/orders/get-order-queue-position.md, …/get-queue-positions-for-orders.md.
+Impact: M4 `queue.py` FIFO is the right default model.
+
+### Q2. Fee schedule for NBA series (2026-11-27)
+- The API exposes `fee_type` and `fee_multiplier` per series (`GET /series/{ticker}`), plus scheduled changes via `GET /series/fee_changes` (none listed for `KXNBAGAME` today).
+- On production, `KXNBAGAME`, `KXNBASPREAD` and `KXNBATOTAL` are `quadratic_with_maker_fees`, multiplier 1. Other NBA series checked (quarter/half spreads and totals, team totals, `KXNBASERIESSPREAD`, …) are `quadratic`, which means **no maker fee**.
+- **Demo differs:** demo `KXNBAGAME` is `quadratic`. Fees must always be taken from production metadata.
+- Formula per the OpenAPI `fee_type` description, which points to https://kalshi.com/docs/kalshi-fee-schedule.pdf. The schedule's "General Trading Fees Table" is taker `ceil(0.07 × C × P × (1−P))`. `quadratic_with_maker_fees` adds a maker fee at **0.25×** the taker coefficient (0.0175).
+- Rounding (https://docs.kalshi.com/getting_started/fee_rounding.md): trade fee rounded up to $0.000001; balance aligned to $0.0001 (direct members) or $0.01 (FCM / non-direct); per-order fee accumulator with rebates; net fee ≥ 0.
+- **Not yet verified first-hand:** the 0.07 and 0.0175 coefficients. kalshi.com returned HTTP 429 to the PDF download; the coefficients match several third-party summaries (e.g. https://www.oddsshopper.com/articles/prediction-markets/kalshi-fee-schedule-by-market, https://sailgp.com/prediction-markets/kalshi/fees). `config/fees.yaml` marks them `verified: false` until someone reads the PDF.
+
+### Q3. NBA market types, tickers, settlement (2026-11-27)
+- Ticker pattern: `{SERIES}-{YYMONDD}{AWAY}{HOME}-{OUTCOME}`, e.g. event `KXNBAGAME-26NOV27MIANYK`, markets `…-MIA`, `…-NYK`. Spread `KXNBASPREAD-26NOV27MIANYK-NYK31` = "New York wins by over 30.5 points" (`strike_type: greater`, `floor_strike: 30.5`). Tickers are parsed for display only; discovery never depends on them.
+- Types seen: game winner, spread, total, 1Q/2Q/3Q/4Q/1H/2H spread and total, team totals, player props (points, rebounds, …), series and futures.
+- Settlement sources: ESPN and the NBA ("the Governing League"). Game markets `can_close_early: true` ("close and expire after a winner is declared"); `settlement_timer_seconds: 45`. Contract terms: https://assets.kalshi.com/regulatory/product-certifications/BASKETBALLGAMEWIN.pdf.
+- Market structure: `price_level_structure: linear_cent`, `price_ranges` step 0.01. Fractional contract sizes.
+
+### Q4. pykalshi demo support and WS channels (2026-11-27)
+- pykalshi: demo supported (`demo=True`), see D2.
+- WS channels (AsyncAPI v2.0.0): public market data uses `orderbook_delta` (snapshot then deltas, `seq` per subscription, exchange `clock` per market), `ticker`, `trade`, `market_lifecycle_v2`, `multivariate_market_lifecycle`. Private channels: `fill`, `market_positions`, `user_orders`, `order_group_updates`, `communications`.
+- Notable rules: one subscription per channel per connection; a determined market gets an empty snapshot and is dropped; the server closes slow readers after 15s (code 1008); handshake 429 if too many connections.
+
+### Q5. Odds API credit cost (2026-11-27)
+Live: 3 credits per call for `h2h,spreads,totals`/`us` (markets × regions). Historical: 30 per snapshot (10×). Under the free plan (500/month) that is 166 full calls a month, so the project uses h2h-only free-tier calls (1 credit) as a sparse check and ESPN as the primary feed. See D8.
+
+### Q6. nba_api live endpoints from the VM
+**Open.** Blocked (Akamai 403) from the dev Mac on 2026-11-27. The recorder logs per-source success and failure counts in the health summary, so the VM answer will come from the first day of recording. Fallback source: D6.
+
+### Q7. Becker dataset coverage and taker side (2026-11-27)
+Taker side: **present** (`taker_side` in `docs/SCHEMAS.md`). Archive dated 2026-02-05, so it ends at or before then. Start date: **open** until the 36 GiB download is done (M2). Kalshi `/historical/cutoff` on 2026-11-27: `trades_created_ts = 2026-09-28`, so the backfill for 2026-02 to 2026-09-28 uses `/historical/trades` and later data uses `/markets/trades`.
