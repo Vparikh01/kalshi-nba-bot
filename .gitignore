@@ -1,0 +1,24 @@
+# secrets
+.env
+*.pem
+*.key
+*_key.txt
+confirm_live*
+
+# data (never committed)
+data/
+!data/.gitkeep
+
+# python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# misc
+.DS_Store
+notebooks/.ipynb_checkpoints/
