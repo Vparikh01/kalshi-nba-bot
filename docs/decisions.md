@@ -160,3 +160,9 @@ Live: 3 credits per call for `h2h,spreads,totals`/`us` (markets × regions). His
 
 ### Q7. Becker dataset coverage and taker side (2026-11-27)
 Taker side: **present** (`taker_side` in `docs/SCHEMAS.md`). Archive dated 2026-02-05, so it ends at or before then. Start date: **open** (not downloaded; see D9: M2 uses Kalshi's own free history, which starts at the 2025 playoffs for `KXNBAGAME`). Kalshi `/historical/cutoff` on 2026-11-27: `trades_created_ts = 2026-09-28`, so the backfill for 2026-02 to 2026-09-28 uses `/historical/trades` and later data uses `/markets/trades`.
+
+## D10. Record only game, spread and total markets (2026-11-27)
+
+The free VM disk (9.7 GB, ~4 GB free) cannot hold every NBA market. With all 23,582 open markets subscribed, the recorder wrote ~340 MB of uncompressed WebSocket frames in its first ~10 minutes (pregame, including the initial snapshots), on the order of 4-6 GB/day after gzip. A per-series byte count of that spool file showed player props (3PT, REB, PTS, AST, PRA and their "PROT" variants), 2nd-half and team-total markets dominating; KXNBASPREAD + KXNBATOTAL + KXNBAGAME were under ~10% of identified bytes.
+
+Decision: `discovery.scopes_include: [Game, Spread, Point Total]`, the same scopes as the M2 backfill (`backfill.scopes`) and the markets the strategy would trade first. This reverses the earlier "record every Pro Basketball (M) series" choice for budget reasons (D8). Props can be re-enabled by emptying the list if disk allows; the next measurement on the narrowed set decides whether a free 30 GB disk resize or off-box archiving is also needed for the 3 weeks M4 requires.
