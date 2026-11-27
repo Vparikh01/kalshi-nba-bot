@@ -1,0 +1,11 @@
+[Unit]
+Description=Run the knba daily summary at 00:20 UTC
+# The recorder also writes this summary itself at 00:15 UTC; the timer is a backstop if the
+# recorder was restarting at that moment.
+
+[Timer]
+OnCalendar=*-*-* 00:20:00 UTC
+Persistent=true
+
+[Install]
+WantedBy=timers.target

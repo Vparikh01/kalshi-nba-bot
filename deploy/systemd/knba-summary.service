@@ -1,0 +1,14 @@
+[Unit]
+Description=knba daily recorder summary for yesterday (UTC)
+
+[Service]
+Type=oneshot
+User=knba
+Group=knba
+WorkingDirectory=/opt/knba
+ExecStart=/bin/sh -c '/opt/knba/.venv/bin/python -m knba.recorder.health --config config/settings.yaml --summary --date "$(date -u -d yesterday +%%Y-%%m-%%d)"'
+Nice=10
+MemoryMax=300M
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/opt/knba/data /home/knba/.cache

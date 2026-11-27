@@ -1,0 +1,39 @@
+[Unit]
+Description=knba Kalshi NBA market-data recorder (read-only; places no orders)
+Wants=network-online.target time-sync.target
+After=network-online.target time-sync.target
+
+[Service]
+Type=simple
+User=knba
+Group=knba
+WorkingDirectory=/opt/knba
+# Secrets: /opt/knba/.env (mode 600). The private key file lives outside the repo,
+# e.g. /home/knba/.kalshi/prod_read.pem (mode 600). Never a key with write scopes.
+EnvironmentFile=/opt/knba/.env
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/opt/knba/.venv/bin/python -m knba.run.record --config config/settings.yaml
+# SIGTERM -> recorder flushes and publishes the current spool files into data/raw/
+KillSignal=SIGTERM
+TimeoutStopSec=90
+Restart=always
+RestartSec=15
+# Exit code 2 = production key has write scopes; 3 = key missing. Don't crash-loop on those.
+RestartPreventExitStatus=2 3
+# Sized for a 1 GB free-tier VM
+MemoryMax=600M
+Nice=5
+
+# Hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/opt/knba/data /home/knba/.cache
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target
