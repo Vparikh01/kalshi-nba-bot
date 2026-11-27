@@ -28,6 +28,7 @@ class PathsCfg(_Strict):
     spool: Path
     curated: Path
     state: Path
+    external: Path
 
 
 class KalshiCfg(_Strict):
@@ -124,6 +125,10 @@ class CurateCfg(_Strict):
     tob_window_ms: int = 1000
 
 
+class BackfillCfg(_Strict):
+    scopes: list[str] = Field(default_factory=lambda: ["Game"])
+
+
 class BacktestCfg(_Strict):
     holdout_days: int = 14
 
@@ -137,6 +142,7 @@ class Settings(_Strict):
     pbp: PbpCfg
     health: HealthCfg
     curate: CurateCfg
+    backfill: BackfillCfg
     backtest: BacktestCfg
 
 
@@ -176,7 +182,7 @@ class AppConfig(BaseModel):
     root: Path
     config_path: Path
 
-    def path(self, name: Literal["raw", "spool", "curated", "state"]) -> Path:
+    def path(self, name: Literal["raw", "spool", "curated", "state", "external"]) -> Path:
         p = getattr(self.settings.paths, name)
         return p if p.is_absolute() else (self.root / p)
 

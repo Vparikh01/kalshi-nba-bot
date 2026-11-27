@@ -15,6 +15,8 @@ dependencies = [
     "nba_api>=1.12",
     "polars>=1.10",
     "pyarrow>=17.0",
+    "numpy>=2.0",
+    "matplotlib>=3.9",
 ]
 
 [dependency-groups]

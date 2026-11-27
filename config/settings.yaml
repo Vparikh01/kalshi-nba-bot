@@ -6,6 +6,7 @@ paths:
   spool: data/spool      # files being written this hour; finalized into raw/ on roll
   curated: data/curated
   state: data/state      # ledgers, heartbeat, discovery cache (mutable, not raw)
+  external: data/external  # third-party/historical downloads (e.g. Kalshi trade history)
 
 kalshi:
   prod_rest: https://external-api.kalshi.com/trade-api/v2
@@ -78,6 +79,11 @@ health:
 
 curate:
   tob_window_ms: 1000          # ticker-vs-book check tolerance window
+
+backfill:
+  # Series product_metadata.scope values to backfill (settled markets + trades). Game winner,
+  # full-game spread and full-game total; extend as needed. No tickers are hardcoded.
+  scopes: [Game, Spread, Point Total]
 
 backtest:
   holdout_days: 14             # most recent N days of recorded games; only run/backtest.py --holdout reads it
