@@ -25,3 +25,6 @@ notebooks/.ipynb_checkpoints/
 
 # Claude Code agent worktrees
 /.claude/worktrees/
+
+# derived research panel (regenerate with python -m knba.research.m2)
+/reports/M2/panel.parquet

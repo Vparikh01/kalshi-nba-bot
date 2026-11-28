@@ -1,0 +1,23 @@
+{
+ "seed": 20261127,
+ "n_boot": 2000,
+ "git_sha": "d93200edab02017f616b9c167b5fa505ffbbad6d",
+ "config_hash": "6ae33e590f26682c",
+ "fees_source": "https://kalshi.com/docs/kalshi-fee-schedule.pdf",
+ "fees_checked": "2026-11-27",
+ "fees_verified": false,
+ "trades": 80972175,
+ "contracts": 17577147819.11,
+ "games": 1788,
+ "markets_by_series": {
+  "KXNBAGAME": 3566,
+  "KXNBASPREAD": 27839,
+  "KXNBATOTAL": 24748
+ },
+ "trade_files": 56153,
+ "seasons": [
+  "2024-25",
+  "2025-26",
+  "2026-27"
+ ]
+}

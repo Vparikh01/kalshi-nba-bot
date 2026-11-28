@@ -214,7 +214,8 @@ def cluster_bootstrap_ratio(
 ) -> tuple[float, float, float]:
     """Ratio sum(num)/sum(den) and a 95% percentile CI, resampling games with replacement.
     ``games`` fixes the resampling universe so different cells share draws."""
-    g = panel.group_by("game").agg(pl.col(num).sum(), pl.col(den).sum())
+    # sorted: group_by order is not deterministic, and draws are matched to games by position
+    g = panel.group_by("game").agg(pl.col(num).sum(), pl.col(den).sum()).sort("game")
     if games is not None:
         g = pl.DataFrame({"game": games}).join(g, on="game", how="left").fill_null(0)
     n = np.array([float(x) for x in g[num].to_list()])

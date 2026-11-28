@@ -149,3 +149,12 @@ def test_calibration(hist):
     t = m2.calibration_table(cal, ["tte"], min_games=1)
     pre = t.filter(pl.col("tte") == "pregame<1h").row(0, named=True)
     assert pre["avg_price"] == pytest.approx(0.60) and pre["win_rate"] == 0.0
+
+
+def test_bootstrap_is_order_independent():
+    import polars as pl
+
+    p = pl.DataFrame({"game": list("abcdefgh"), "n": [1, -2, 3, 4, -5, 6, 7, -1], "d": [2] * 8})
+    a = m2.cluster_bootstrap_ratio(p, "n", "d", n_boot=200)
+    b = m2.cluster_bootstrap_ratio(p.reverse(), "n", "d", n_boot=200)
+    assert a == b
