@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Literal
 
 import yaml
-from pydantic import BaseModel, ConfigDict, Field, SecretStr, field_validator
+from pydantic import BaseModel, ConfigDict, Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -134,6 +134,50 @@ class BacktestCfg(_Strict):
     holdout_days: int = 14
 
 
+class DevigCfg(_Strict):
+    method: Literal["multiplicative", "additive", "power", "shin"] = "power"
+    default_weight: float = Field(1.0, ge=0)
+    # lower-case book key -> weight; sharper books weigh more, 0 drops a book
+    book_weights: dict[str, float] = Field(default_factory=dict)
+
+    @field_validator("book_weights")
+    @classmethod
+    def _nonneg_lower(cls, v: dict[str, float]) -> dict[str, float]:
+        if any(w < 0 for w in v.values()):
+            raise ValueError("book weights must be >= 0")
+        if any(k != k.lower() for k in v):
+            raise ValueError("book keys must be lower case")
+        return v
+
+
+class WpIngameCfg(_Strict):
+    train_seasons: list[str]
+    holdout_season: str
+    prior_seasons: list[str] = Field(default_factory=list)  # game logs only, for team priors
+    prior_games: float = Field(10.0, gt=0)  # shrinkage weight of the prior-season rating
+    prior_carryover: float = Field(0.6, ge=0, le=1)  # fraction of last season's rating kept
+    seed: int = 20261127
+    hgb_max_iter: int = 300
+    hgb_learning_rate: float = 0.08
+    hgb_max_leaf_nodes: int = 31
+    hgb_min_samples_leaf: int = 200
+    eval_grid_s: int = Field(60, gt=0)  # holdout scored at every N game-clock seconds
+
+    @model_validator(mode="after")
+    def _disjoint_seasons(self) -> WpIngameCfg:
+        seasons = [*self.prior_seasons, *self.train_seasons, self.holdout_season]
+        if len(set(seasons)) != len(seasons):
+            raise ValueError("prior, train and holdout seasons must be distinct")
+        if seasons != sorted(seasons):
+            raise ValueError("seasons must be chronological: prior < train < holdout")
+        return self
+
+
+class ModelsCfg(_Strict):
+    devig: DevigCfg = Field(default_factory=DevigCfg)
+    wp_ingame: WpIngameCfg | None = None
+
+
 class Settings(_Strict):
     paths: PathsCfg
     kalshi: KalshiCfg
@@ -145,6 +189,7 @@ class Settings(_Strict):
     curate: CurateCfg
     backfill: BackfillCfg
     backtest: BacktestCfg
+    models: ModelsCfg = Field(default_factory=ModelsCfg)
 
 
 class Env(BaseSettings):
