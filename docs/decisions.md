@@ -166,3 +166,15 @@ Taker side: **present** (`taker_side` in `docs/SCHEMAS.md`). Archive dated 2026-
 The free VM disk (9.7 GB, ~4 GB free) cannot hold every NBA market. With all 23,582 open markets subscribed, the recorder wrote ~340 MB of uncompressed WebSocket frames in its first ~10 minutes (pregame, including the initial snapshots), on the order of 4-6 GB/day after gzip. A per-series byte count of that spool file showed player props (3PT, REB, PTS, AST, PRA and their "PROT" variants), 2nd-half and team-total markets dominating; KXNBASPREAD + KXNBATOTAL + KXNBAGAME were under ~10% of identified bytes.
 
 Decision: `discovery.scopes_include: [Game, Spread, Point Total]`, the same scopes as the M2 backfill (`backfill.scopes`) and the markets the strategy would trade first. This reverses the earlier "record every Pro Basketball (M) series" choice for budget reasons (D8). Props can be re-enabled by emptying the list if disk allows; the next measurement on the narrowed set decides whether a free 30 GB disk resize or off-box archiving is also needed for the 3 weeks M4 requires.
+
+## D11. Own simulator instead of vendoring PredictionMarketBench (2026-11-27)
+
+PLAN M4 says to vendor PredictionMarketBench into `sim/pmb/`. I built `knba.sim` on our curated tables instead, for four reasons:
+1. **License:** PMB declares MIT in `pyproject.toml` and its README but has no LICENSE file (D3). Vendoring code without one is what CLAUDE.md's vendoring rule is meant to prevent.
+2. **Replacements:** PMB's fee constants (Oct 2025) and its episode format would both have to be replaced. CLAUDE.md requires fees to come only from `sim/fees.py`, and we already have `book_events`/`trades` in our own units.
+3. **Our own needs:** the parts we need beyond PMB are ours anyway: trade/cancel pairing for FIFO, explicit NO exposure, seeded latency, and a separate strategy-side book for no look-ahead.
+4. **PMB's queue model:** it is FIFO behind displayed size (`env_ahead`), which `sim/queue.py` reproduces. Pro-rata is kept as the comparison mode PLAN asks for.
+
+PMB was used as a design reference only; no code was copied. Design notes are in `docs/sim.md`.
+
+Backtest risk limits come from each strategy config's `risk` block. `config/risk.yaml` stays all zero for demo/live until set deliberately.

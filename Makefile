@@ -1,4 +1,4 @@
-.PHONY: setup sync record curate validate backtest shadow test lint fmt list-markets summary
+.PHONY: setup sync record curate validate backtest backtest-holdout shadow test lint fmt list-markets summary
 
 UV ?= uv
 DATE ?= $(shell date -u +%Y-%m-%d)
@@ -23,8 +23,14 @@ list-markets:
 	$(UV) run python -m knba.run.list_markets --env prod
 	$(UV) run python -m knba.run.list_markets --env demo
 
+STRATEGY ?= maker_fv
+CONFIG ?= config/strategies/$(STRATEGY).yaml
+
 backtest:
-	@echo "backtest is M4; not implemented yet" && exit 1
+	$(UV) run python -m knba.run.backtest --config $(CONFIG)
+
+backtest-holdout:
+	$(UV) run python -m knba.run.backtest --config $(CONFIG) --holdout
 
 shadow:
 	@echo "shadow is M5; not implemented yet" && exit 1
