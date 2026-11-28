@@ -1,0 +1,130 @@
+{
+ "model_version": 1,
+ "git_sha": "16d89b04ff85cf60e39981dfbd82d6c3484de89e",
+ "config_hash": "6ae33e590f26682c",
+ "wp_config_hash": "35ad5330b84ca9be",
+ "seed": 20261127,
+ "sklearn_version": "1.9.1",
+ "train_seasons": [
+  "2021-22",
+  "2022-23",
+  "2023-24"
+ ],
+ "holdout_season": "2024-25",
+ "prior_seasons": [
+  "2020-21"
+ ],
+ "train_games": 3690,
+ "train_rows": 1202450,
+ "holdout_games": 1225,
+ "holdout_event_rows": 404632,
+ "holdout_grid_rows": 59120,
+ "eval_grid_s": 60,
+ "dropped_games_score_mismatch": 5,
+ "monotone_violations": {
+  "lr": 0,
+  "hgb": 0
+ },
+ "lr_margin_slope_min": 0.07626594398362828,
+ "end_of_game_exact": true,
+ "end_of_game_rows": 1225,
+ "lr_coefficients_raw": {
+  "z_margin": 5.276192055746593,
+  "z_pre": 6.379512113842175,
+  "z_poss": 1.4190183168001964,
+  "margin": -0.022033025862425393,
+  "pre_margin": 0.00669547745759862
+ },
+ "ece_grid": {
+  "lr": 0.01551735084622213,
+  "hgb": 0.01757783788282432
+ },
+ "holdout_pre_margin_sd": 7.301210708868721,
+ "holdout_home_win_rate": 0.5444897959183673,
+ "holdout_scores_grid": [
+  {
+   "group": "all",
+   "model": "p_lr",
+   "n": 59120,
+   "brier": 0.1545151701378753,
+   "log_loss": 0.46106728841228606
+  },
+  {
+   "group": "all",
+   "model": "p_hgb",
+   "n": 59120,
+   "brier": 0.15580538647529177,
+   "log_loss": 0.4792081911670151
+  },
+  {
+   "group": "all",
+   "model": "p_prior",
+   "n": 59120,
+   "brier": 0.21130253632534665,
+   "log_loss": 0.609464612660207
+  },
+  {
+   "group": "Q1-Q3",
+   "model": "p_lr",
+   "n": 44100,
+   "brier": 0.17599107485908685,
+   "log_loss": 0.5206306945498914
+  },
+  {
+   "group": "Q1-Q3",
+   "model": "p_hgb",
+   "n": 44100,
+   "brier": 0.17731458983795895,
+   "log_loss": 0.5387592433580537
+  },
+  {
+   "group": "Q1-Q3",
+   "model": "p_prior",
+   "n": 44100,
+   "brier": 0.21123851358205653,
+   "log_loss": 0.6093197317292379
+  },
+  {
+   "group": "Q4 >5min",
+   "model": "p_lr",
+   "n": 8575,
+   "brier": 0.10464864547639269,
+   "log_loss": 0.32812665899491206
+  },
+  {
+   "group": "Q4 >5min",
+   "model": "p_hgb",
+   "n": 8575,
+   "brier": 0.1057055747711779,
+   "log_loss": 0.3476306284436883
+  },
+  {
+   "group": "Q4 >5min",
+   "model": "p_prior",
+   "n": 8575,
+   "brier": 0.2112385135820565,
+   "log_loss": 0.6093197317292379
+  },
+  {
+   "group": "final 5min+OT",
+   "model": "p_lr",
+   "n": 6445,
+   "brier": 0.0739128506292303,
+   "log_loss": 0.23037988524480582
+  },
+  {
+   "group": "final 5min+OT",
+   "model": "p_hgb",
+   "n": 6445,
+   "brier": 0.07528560634637824,
+   "log_loss": 0.2467917751433884
+  },
+  {
+   "group": "final 5min+OT",
+   "model": "p_prior",
+   "n": 6445,
+   "brier": 0.21182579435526236,
+   "log_loss": 0.6106487248462109
+  }
+ ]
+}
