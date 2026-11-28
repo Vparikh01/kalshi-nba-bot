@@ -169,6 +169,22 @@ def test_team_priors_need_two_seasons():
         wp.team_priors([("S0", PREV)], prior_games=2, carryover=0.5)
 
 
+def test_team_priors_reject_overlapping_or_unordered_seasons():
+    with pytest.raises(ValueError):
+        wp.team_priors([("S1", CUR), ("S0", PREV)], prior_games=2, carryover=0.5)
+    with pytest.raises(ValueError):
+        wp.team_priors([("S0", PREV), ("S0", PREV)], prior_games=2, carryover=0.5)
+
+
+def test_wp_config_seasons_disjoint_and_ordered():
+    with pytest.raises(ValueError):
+        WpIngameCfg(train_seasons=["2021-22"], holdout_season="2021-22")
+    with pytest.raises(ValueError):
+        WpIngameCfg(train_seasons=["2023-24"], holdout_season="2022-23")
+    with pytest.raises(ValueError):
+        WpIngameCfg(train_seasons=["2021-22"], holdout_season="2022-23", prior_seasons=["2021-22"])
+
+
 def test_build_states_rejects_lookahead():
     states = wp.parse_actions(
         "c1",

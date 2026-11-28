@@ -107,6 +107,8 @@ def team_priors(
     prev_end = None
     for i, (season, gl) in enumerate(gamelogs):
         tg = _team_games(gl).sort("team_id", "game_date")
+        if prev_end is not None and tg["game_date"].min() <= prev_end:
+            raise ValueError(f"season {season} starts before the previous one ended")
         if i > 0:
             prior = pl.DataFrame(
                 {
