@@ -8,7 +8,8 @@ Book rules (Kalshi orderbook_delta semantics, docs/decisions.md D7):
 * ``orderbook_snapshot`` replaces both sides of that market's book and makes it valid.
 * ``orderbook_delta`` adds ``delta_fp`` at one level; a level at or below zero is removed.
 * A ``gap`` on the orderbook channel, a ``terminal_error`` on it, or any connect/disconnect
-  marks every book invalid until that market's next snapshot. Invalid books are excluded from
+  marks every book invalid until that market's next snapshot, and writes a ``kind="invalid"``
+  row to ``book_events`` for each book that was valid. Invalid books are excluded from
   validation instead of counted as matches.
 
 Top-of-book validation: every ``ticker`` message is compared to the reconstructed book.
@@ -114,8 +115,29 @@ class Curator:
             b = self.books[market] = Book()
         return b
 
-    def _invalidate_all(self, why: str) -> None:
-        for b in self.books.values():
+    def _invalid_row(self, t: int, market: str) -> None:
+        # Explicit marker so replays (sim/engine.py) know the book is unknown until a snapshot.
+        self.rows["book_events"].append(
+            {
+                "recv_ns": t,
+                "conn": None,
+                "n": None,
+                "market": market,
+                "kind": "invalid",
+                "side": None,
+                "price": None,
+                "delta": None,
+                "size_after": None,
+                "seq": None,
+                "clock": None,
+                "exch_ts_ms": None,
+            }
+        )
+
+    def _invalidate_all(self, why: str, t: int) -> None:
+        for m, b in self.books.items():
+            if b.valid:
+                self._invalid_row(t, m)
             b.valid = False
         self.counts[f"invalidate.{why}"] += 1
 
@@ -147,7 +169,7 @@ class Curator:
             reconnect = ev in ("connect", "disconnect", "close")
             book_gap = ev in ("gap", "terminal_error") and rec.get("channel") == "orderbook_delta"
             if reconnect or book_gap:
-                self._invalidate_all(ev)
+                self._invalidate_all(ev, t)
             return
         if kind is not None or "raw" not in rec:
             return
@@ -219,10 +241,10 @@ class Curator:
         d = parse_size(body["delta_fp"])
         levels = b.yes if side == "yes" else b.no
         new = levels.get(p, 0) + d
+        broke = new < 0 and b.valid
         if new < 0:
             self.counts["negative_level"] += 1
-            if b.valid:
-                b.valid = False  # our book disagrees with the exchange; wait for a snapshot
+            b.valid = False  # our book disagrees with the exchange; wait for a snapshot
         if new <= 0:
             levels.pop(p, None)
         else:
@@ -231,6 +253,8 @@ class Curator:
             self._base(t, rec, msg, body, "delta")
             | {"side": side, "price": p, "delta": d, "size_after": max(new, 0)}
         )
+        if broke:
+            self._invalid_row(t, m)
         self._emit_top(t, m, b)
 
     def _ticker(self, t, rec, msg, body) -> None:
