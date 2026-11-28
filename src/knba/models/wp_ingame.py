@@ -546,19 +546,27 @@ def run(cfg: AppConfig, pbp_dir: Path, model_dir: Path, report_dir: Path) -> dic
     )
 
     models = {k: WinProbModel(k, wcfg).fit(train) for k in ("lr", "hgb")}
-    tt = phase(normalize(test))
-    pred = tt.with_columns(
-        **{f"p_{k}": pl.Series(m.predict(test)) for k, m in models.items()},
-        p_prior=pl.Series(_prior_only(train, test)),
-    )
-    live = pred.filter(~pl.col("game_over"))
+    prior_lr = _fit_prior_only(train)
     cols = ["p_lr", "p_hgb", "p_prior"]
-    scores = ev.score_table(live, "home_win", cols, by="phase")
-    tip = live.filter(pl.col("src_ms") == 0)
-    scores_tip = ev.score_table(tip, "home_win", cols) if tip.height else None
-    cal = {k: ev.calibration_table(live, "home_win", f"p_{k}", by="phase") for k in ("lr", "hgb")}
-    end = pred.filter(pl.col("game_over"))
+
+    def predict_all(df: pl.DataFrame) -> pl.DataFrame:
+        return phase(normalize(df)).with_columns(
+            **{f"p_{k}": pl.Series(m.predict(df)) for k, m in models.items()},
+            p_prior=pl.Series(prior_lr.predict_proba(df.select("pre_margin").to_numpy())[:, 1]),
+        )
+
+    ev_rows = predict_all(test)
+    end = ev_rows.filter(pl.col("game_over"))
     end_ok = bool(((end["p_lr"] == end["home_win"]) & (end["p_hgb"] == end["home_win"])).all())
+    live_events = ev_rows.filter(~pl.col("game_over"))
+    grid = predict_all(grid_states(test, step_s=wcfg.eval_grid_s))
+    tables = {
+        "scores_grid": ev.score_table(grid, "home_win", cols, by="phase"),
+        "scores_events": ev.score_table(live_events, "home_win", cols, by="phase"),
+        "scores_tipoff": ev.score_table(grid.filter(pl.col("decision_ms") == 0), "home_win", cols),
+        "calibration_lr": ev.calibration_table(grid, "home_win", "p_lr", by="phase"),
+        "calibration_hgb": ev.calibration_table(grid, "home_win", "p_hgb", by="phase"),
+    }
 
     model_dir.mkdir(parents=True, exist_ok=True)
     report_dir.mkdir(parents=True, exist_ok=True)
@@ -569,9 +577,8 @@ def run(cfg: AppConfig, pbp_dir: Path, model_dir: Path, report_dir: Path) -> dic
             {"version": MODEL_VERSION, "kind": k, "features": m.features, "est": m.est},
             model_dir / f"wp_{k}.joblib",
         )
-    scores.write_csv(report_dir / "scores_by_phase.csv")
-    for k, t in cal.items():
-        t.write_csv(report_dir / f"calibration_{k}.csv")
+    for name, t in tables.items():
+        t.write_csv(report_dir / f"{name}.csv")
 
     meta = {
         "model_version": MODEL_VERSION,
@@ -581,36 +588,86 @@ def run(cfg: AppConfig, pbp_dir: Path, model_dir: Path, report_dir: Path) -> dic
             json.dumps(wcfg.model_dump(mode="json"), sort_keys=True).encode()
         ).hexdigest()[:16],
         "seed": wcfg.seed,
+        "sklearn_version": _sklearn_version(),
         "train_seasons": wcfg.train_seasons,
         "holdout_season": wcfg.holdout_season,
         "prior_seasons": wcfg.prior_seasons,
         "train_games": train["game_id"].n_unique(),
         "train_rows": train.height,
         "holdout_games": test["game_id"].n_unique(),
-        "holdout_rows": test.height,
-        "holdout_live_rows": live.height,
+        "holdout_event_rows": live_events.height,
+        "holdout_grid_rows": grid.height,
+        "eval_grid_s": wcfg.eval_grid_s,
+        "dropped_games_score_mismatch": int(
+            sum(states[s]["game_id"].n_unique() for s in seasons)
+            - train["game_id"].n_unique()
+            - test["game_id"].n_unique()
+        ),
         "monotone_violations": {k: monotone_violations(m) for k, m in models.items()},
+        "lr_margin_slope_min": models["lr"].lr_margin_slope_min(),
         "end_of_game_exact": end_ok,
         "end_of_game_rows": end.height,
-        "lr_coefficients_standardised": models["lr"].coefficients(),
-        "holdout_scores": scores.to_dicts(),
-        "holdout_scores_tipoff": scores_tip.to_dicts() if scores_tip is not None else [],
-        "ece": {k: ev.expected_calibration_error(live, "home_win", f"p_{k}") for k in models},
-        "pre_margin_holdout_mean_abs": float(test.unique("game_id")["pre_margin"].abs().mean()),
+        "lr_coefficients_raw": models["lr"].raw_coefficients(),
+        "ece_grid": {k: ev.expected_calibration_error(grid, "home_win", f"p_{k}") for k in models},
+        "holdout_pre_margin_sd": float(test.unique("game_id")["pre_margin"].std()),
+        "holdout_home_win_rate": float(test.unique("game_id")["home_win"].mean()),
     }
+    meta["holdout_scores_grid"] = tables["scores_grid"].to_dicts()
     (model_dir / "meta.json").write_text(json.dumps(meta, indent=1))
     (report_dir / "meta.json").write_text(json.dumps(meta, indent=1))
-    meta["_tables"] = {"scores": scores, "cal": cal, "tip": scores_tip}
+    meta["_tables"] = tables
     return meta
 
 
-def _prior_only(train: pl.DataFrame, test: pl.DataFrame) -> np.ndarray:
+def grid_states(df: pl.DataFrame, step_s: int = 60) -> pl.DataFrame:
+    """Sample each game at fixed game-clock times ``0, step, 2*step, ...`` (time-uniform
+    weighting). Each sample takes the last state row with ``src_ms`` strictly before the sample
+    time (the tip-off sample uses the 0-0 start row), and its clock is advanced to the sample
+    time. Samples at or after the game's last event are dropped."""
+    end = df.group_by("game_id").agg(last_ms=pl.col("src_ms").max())
+    ticks = (
+        end.with_columns(
+            decision_ms=pl.int_ranges(0, pl.col("last_ms"), step_s * 1000, dtype=pl.Int64)
+        )
+        .explode("decision_ms")
+        .drop_nulls("decision_ms")
+    )
+    src = df.sort("src_ms").with_columns(join_ms=pl.col("src_ms") + 1)
+    g = (
+        ticks.sort("decision_ms")
+        .with_columns(join_ms=pl.max_horizontal("decision_ms", 1))
+        .join_asof(
+            src.drop("decision_ms"),
+            on="join_ms",
+            by="game_id",
+            strategy="backward",
+            check_sortedness=False,
+        )
+        .drop("join_ms", "last_ms")
+    )
+    assert_no_lookahead(g.filter(pl.col("decision_ms") > 0), "decision_ms", ["src_ms"])
+    e = pl.col("decision_ms").cast(pl.Float64) / 1000
+    ot = (e - REG_SECS).clip(lower_bound=0)
+    return g.with_columns(
+        period=pl.when(e < REG_SECS)
+        .then((e // 720).cast(pl.Int16) + 1)
+        .otherwise((ot // OT_SECS).cast(pl.Int16) + 5),
+        secs_left=pl.when(e < REG_SECS).then(REG_SECS - e).otherwise(OT_SECS - ot % OT_SECS),
+    ).sort("game_id", "decision_ms")
+
+
+def _sklearn_version() -> str:
+    import sklearn
+
+    return sklearn.__version__
+
+
+def _fit_prior_only(train: pl.DataFrame):
     """Context baseline: logistic on ``pre_margin`` alone (ignores the score)."""
     from sklearn.linear_model import LogisticRegression
 
-    g = train.unique("game_id")
-    lr = LogisticRegression().fit(g.select("pre_margin").to_numpy(), g["home_win"].to_numpy())
-    return lr.predict_proba(test.select("pre_margin").to_numpy())[:, 1]
+    g = train.unique("game_id", keep="first").sort("game_id")
+    return LogisticRegression().fit(g.select("pre_margin").to_numpy(), g["home_win"].to_numpy())
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -632,9 +689,8 @@ def main(argv: list[str] | None = None) -> int:
         args.report_dir,
     )
     t = meta.pop("_tables")
-    print(json.dumps({k: v for k, v in meta.items() if k != "holdout_scores"}, indent=1))
-    print(_md_table(t["scores"]))
-    for k, c in t["cal"].items():
+    print(json.dumps({k: v for k, v in meta.items() if k != "holdout_scores_grid"}, indent=1))
+    for k, c in t.items():
         print(f"\n{k}\n" + _md_table(c))
     return 0
 

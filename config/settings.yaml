@@ -112,3 +112,4 @@ models:
     hgb_learning_rate: 0.08
     hgb_max_leaf_nodes: 31
     hgb_min_samples_leaf: 200
+    eval_grid_s: 60            # holdout scored once per game-clock minute (time-uniform)

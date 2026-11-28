@@ -300,3 +300,26 @@ def test_parse_actions_ignores_score_glitches():
         act(4, 4, "PT00M00.00S", "period", "end", h="109", a="110"),
     ]
     assert wp.parse_actions("g", acts)["margin"].to_list() == [2, 2, 1, 1]
+
+
+def test_grid_states_strictly_before_and_clock_advanced():
+    st = wp.parse_actions("g", ACTIONS)  # ends at 2880 + 300 s (one overtime)
+    g = wp.grid_states(st, step_s=60)
+    assert g["decision_ms"].to_list() == [i * 60_000 for i in range(53)]  # 0 .. 3120 s
+    later = g.filter(pl.col("decision_ms") > 0)
+    assert (later["src_ms"] < later["decision_ms"]).all()
+    r = {x["decision_ms"] // 1000: x for x in g.iter_rows(named=True)}
+    assert r[0]["margin"] == 0 and r[0]["secs_left"] == 2880 and r[0]["period"] == 1
+    assert r[60]["margin"] == 2 and r[60]["secs_left"] == 2820 and r[60]["period"] == 1
+    assert r[2880]["period"] == 5 and r[2880]["secs_left"] == 300 and r[2880]["margin"] == 3
+    assert r[3120]["period"] == 5 and r[3120]["secs_left"] == 60 and r[3120]["margin"] == 0
+    st2 = wp.parse_actions(
+        "g",
+        [
+            act(1, 1, "PT12M00.00S", "period", "start"),
+            act(2, 1, "PT11M00.00S", "Made Shot", loc="h", h="2", a="0"),
+            act(3, 1, "PT10M00.00S", "Made Shot", loc="h", h="4", a="0"),
+        ],
+    )
+    # the basket at exactly 60 s is not known "before" 60 s
+    assert wp.grid_states(st2, step_s=60)["margin"].to_list() == [0, 0]

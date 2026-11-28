@@ -161,6 +161,7 @@ class WpIngameCfg(_Strict):
     hgb_learning_rate: float = 0.08
     hgb_max_leaf_nodes: int = 31
     hgb_min_samples_leaf: int = 200
+    eval_grid_s: int = 60  # holdout scored at every N game-clock seconds
 
 
 class ModelsCfg(_Strict):

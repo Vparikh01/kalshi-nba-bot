@@ -10,7 +10,7 @@ Polite: at most one request per ``min_interval_s`` (default 1.0s), exponential b
 nba_api's own default headers (no extra spoofing). If ``max_consecutive_failures`` games fail in a
 row the pull stops (likely blocked) and exits non-zero instead of retrying harder.
 
-    uv run python -m knba.data.nba_history --seasons 2020-21 2021-22 2022-23 2023-24 2024-25
+    make pull-pbp   # 2020-21 game log only; play-by-play for 2021-22 .. 2024-25
 """
 
 from __future__ import annotations
@@ -27,9 +27,9 @@ from pathlib import Path
 
 import polars as pl
 
-log = logging.getLogger("knba.nba_history")
+from knba.config import load_config
 
-DEFAULT_OUT = Path("/Users/vihaa/kalshi-nba-bot/data/external/nba_pbp")
+log = logging.getLogger("knba.nba_history")
 
 
 class BlockedError(RuntimeError):
@@ -185,13 +185,15 @@ def main(argv: list[str] | None = None) -> int:
         default=[],
         help="seasons to pull only the game log for (team priors)",
     )
-    ap.add_argument("--out", type=Path, default=DEFAULT_OUT)
+    ap.add_argument("--out", type=Path, default=None, help="default: paths.external/nba_pbp")
+    ap.add_argument("--config", default="config/settings.yaml")
     ap.add_argument("--min-interval", type=float, default=1.0)
     args = ap.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    out = args.out or load_config(args.config).path("external") / "nba_pbp"
     seasons = list(dict.fromkeys([*args.gamelog_only, *args.seasons]))
     try:
-        stats = pull(seasons, args.out, min_interval_s=args.min_interval, pbp_seasons=args.seasons)
+        stats = pull(seasons, out, min_interval_s=args.min_interval, pbp_seasons=args.seasons)
     except BlockedError as e:
         log.error("stopping: %s", e)
         return 3
