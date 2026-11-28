@@ -101,3 +101,39 @@ def test_raw_dir_files_untouched_by_writer(tmp_path):
     w.close()
     assert (f.stat().st_mtime_ns, f.read_bytes()) == before
     assert os.access(f, os.R_OK)
+
+
+def test_spool_is_compressed_and_readable_after_crash(tmp_path):
+    """The live spool file is gzip; after a sync everything written is recoverable even though
+    the gzip trailer was never written (simulated crash), and finalize publishes it as is."""
+    w = _w(tmp_path)
+    for i in range(500):
+        w.write({"recv_ns": T0 + i, "a": i, "pad": "x" * 200})
+    w.sync()
+    path = w.current_path
+    assert path.name.endswith(".jsonl.gz")
+    assert path.stat().st_size < 500 * 200 // 5  # compressed while writing
+    crashed = path.with_name("kalshi_ws-20261127T09-crashed.jsonl.gz")
+    at_crash = path.read_bytes()  # bytes on disk at "crash" time: no gzip trailer
+    crashed.write_bytes(at_crash)
+    w.close()
+    out = finalize_spool(tmp_path / "spool", tmp_path / "raw")
+    assert [p.name for p in out] == ["kalshi_ws-20261127T09-crashed.jsonl.gz"]
+    assert out[0].read_bytes() == at_crash  # published verbatim, never recompressed
+    assert [r["a"] for r in iter_raw(out)] == list(range(500))
+
+
+def test_truncated_gzip_mid_block_stops_cleanly(tmp_path):
+    w = _w(tmp_path)
+    for i in range(100):
+        w.write({"recv_ns": T0 + i, "a": i})
+    w.sync()
+    good = w.current_path.read_bytes()
+    for i in range(100, 200):
+        w.write({"recv_ns": T0 + i, "a": i})
+    w.close()
+    full = next((tmp_path / "raw").rglob("*.gz")).read_bytes()
+    torn = tmp_path / "torn.jsonl.gz"
+    torn.write_bytes(full[: len(good) + 7])  # crash part-way through the next block
+    got = [r["a"] for r in iter_raw([torn])]
+    assert got[:100] == list(range(100)) and len(got) <= 200
