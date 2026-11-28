@@ -40,10 +40,11 @@ ACTIONS = [
     act(9, 1, "PT10M50.00S", "Turnover", "Bad Pass", loc="v"),  # -> home ball
     act(10, 1, "PT10M40.00S", "Free Throw", "Free Throw Technical", loc="v", h="4", a="1"),
     act(11, 1, "PT10M30.00S", "Free Throw", "Free Throw 1 of 1", loc="h", desc="MISS y"),
-    act(12, 4, "PT00M00.00S", "period", "end", h="100", a="100"),
-    act(13, 5, "PT05M00.00S", "period", "start"),
-    act(14, 5, "PT00M30.50S", "Made Shot", loc="v", h="100", a="103"),
-    act(15, 5, "PT00M00.00S", "period", "end"),
+    act(12, 4, "PT00M00.00S", "Made Shot", loc="v", h="100", a="100"),
+    act(13, 4, "PT00M00.00S", "period", "end", h="100", a="98"),  # stale score: ignored
+    act(14, 5, "PT05M00.00S", "period", "start"),
+    act(15, 5, "PT00M30.50S", "Made Shot", loc="v", h="100", a="103"),
+    act(16, 5, "PT00M00.00S", "period", "end"),
 ]
 
 
@@ -173,7 +174,7 @@ def test_build_states_rejects_lookahead():
         "c1",
         [
             act(1, 1, "PT12M00.00S", "period", "start", h="0", a="0"),
-            act(2, 4, "PT00M00.00S", "period", "end", h="100", a="90"),
+            act(2, 4, "PT00M00.00S", "Made Shot", loc="h", h="100", a="90"),
         ],
     )
     pr = wp.team_priors([("S0", PREV), ("S1", CUR)], prior_games=2, carryover=0.5)
@@ -289,3 +290,13 @@ def test_phase_labels():
 def test_unfitted_model_raises():
     with pytest.raises(RuntimeError):
         wp.WinProbModel("lr", CFG).predict_state(0, 100, 4)
+
+
+def test_parse_actions_ignores_score_glitches():
+    acts = [
+        act(1, 4, "PT01M00.00S", "Made Shot", loc="h", h="110", a="108"),
+        act(2, 4, "PT00M30.00S", "Free Throw", "Free Throw 1 of 2", loc="h", h="0", a="1"),
+        act(3, 4, "PT00M20.00S", "Made Shot", loc="v", h="111", a="110"),
+        act(4, 4, "PT00M00.00S", "period", "end", h="109", a="110"),
+    ]
+    assert wp.parse_actions("g", acts)["margin"].to_list() == [2, 2, 1, 1]

@@ -208,11 +208,16 @@ def parse_actions(game_id: str, actions: Iterable[dict]) -> pl.DataFrame:
     for a in actions:
         period = int(a["period"])
         clock_s = _clock_secs(a["clock"])
-        sh, sa = a.get("scoreHome"), a.get("scoreAway")
-        if sh not in (None, "") and sa not in (None, ""):
-            home, away = int(sh), int(sa)
-        side = {"h": 1, "v": -1}.get(a.get("location") or "", 0)
         at = a.get("actionType") or ""
+        sh, sa = a.get("scoreHome"), a.get("scoreAway")
+        # The feed's score fields are sometimes stale or garbage (period markers carrying an old
+        # score; a free throw stamped "0-1" late in a game). Ignore period markers and any update
+        # that would lower either side's score.
+        if at != "period" and sh not in (None, "") and sa not in (None, ""):
+            nh, na = int(sh), int(sa)
+            if nh >= home and na >= away:
+                home, away = nh, na
+        side = {"h": 1, "v": -1}.get(a.get("location") or "", 0)
         sub = a.get("subType") or ""
         desc = a.get("description") or ""
         if at == "period" or at == "Jump Ball":

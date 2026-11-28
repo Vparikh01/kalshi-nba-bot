@@ -69,8 +69,14 @@ def test_pull_gamelog_only_seasons(tmp_path):
     def no_pbp(gid, timeout):
         raise AssertionError("should not fetch pbp")
 
-    nh.pull(["2020-21"], tmp_path, pbp_seasons=[], fetch_gamelog_fn=lambda s, t: _gamelog(s),
-            fetch_pbp_fn=no_pbp, sleep=lambda s: 0)  # fmt: skip
+    nh.pull(
+        ["2020-21"],
+        tmp_path,
+        pbp_seasons=[],
+        fetch_gamelog_fn=lambda s, t: _gamelog(s),
+        fetch_pbp_fn=no_pbp,
+        sleep=lambda s: 0,
+    )
     assert (tmp_path / "gamelog" / "2020-21.parquet").exists()
 
 
@@ -79,9 +85,15 @@ def test_pull_stops_when_blocked(tmp_path):
         raise ConnectionError("403")
 
     with pytest.raises(nh.BlockedError):
-        nh.pull(["2023-24"], tmp_path, attempts=2, max_consecutive_failures=2,
-                fetch_gamelog_fn=lambda s, t: _gamelog(s), fetch_pbp_fn=fail,
-                sleep=lambda s: 0)  # fmt: skip
+        nh.pull(
+            ["2023-24"],
+            tmp_path,
+            attempts=2,
+            max_consecutive_failures=2,
+            fetch_gamelog_fn=lambda s, t: _gamelog(s),
+            fetch_pbp_fn=fail,
+            sleep=lambda s: 0,
+        )
 
 
 def test_pull_refuses_data_raw(tmp_path):
