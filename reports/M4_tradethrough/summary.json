@@ -1,0 +1,104 @@
+{
+ "series": "KXNBAGAME",
+ "window_hours_before_tip": [
+  24,
+  1
+ ],
+ "test_from": "2026-10-01",
+ "games_train": 1445,
+ "games_test": 337,
+ "trades_in_window": 7507948,
+ "cap_contracts": 100.0,
+ "fees_verified": false,
+ "config_hash": "9d894857d4c77cb3",
+ "chosen": {
+  "no": {
+   "params": {
+    "side": "no",
+    "min_price": 9000,
+    "max_price": 9700,
+    "mode": "improve",
+    "decision_s": 60,
+    "latency_s": 2,
+    "stale_s": 1800
+   },
+   "train": {
+    "side": "no",
+    "min_price": 9000,
+    "max_price": 9700,
+    "mode": "improve",
+    "decision_s": 60,
+    "latency_s": 2,
+    "stale_s": 1800,
+    "games_filled": 88,
+    "contracts": 8564.0,
+    "ret_c": 3.802971742176553,
+    "lo_c": -1.0340138488838395,
+    "hi_c": 7.353514426170862,
+    "net_usd": 325.6865,
+    "mean_price_c": 91.76809901914993,
+    "win_rate": 0.9570294255021018,
+    "games_lost": 4,
+    "worst_game_usd": -91.14359999999999,
+    "best_game_usd": 9.8425
+   },
+   "test": {
+    "games_filled": 11,
+    "contracts": 1100.0,
+    "ret_c": 8.594181818181818,
+    "lo_c": 7.871106999999999,
+    "hi_c": 9.250712222222223,
+    "net_usd": 94.536,
+    "mean_price_c": 91.2664181818182,
+    "win_rate": 1.0,
+    "games_lost": 0,
+    "worst_game_usd": 6.886,
+    "best_game_usd": 9.8425
+   }
+  },
+  "yes": {
+   "params": {
+    "side": "yes",
+    "min_price": 9000,
+    "max_price": 9700,
+    "mode": "improve",
+    "decision_s": 60,
+    "latency_s": 2,
+    "stale_s": 1800
+   },
+   "train": {
+    "side": "yes",
+    "min_price": 9000,
+    "max_price": 9700,
+    "mode": "improve",
+    "decision_s": 60,
+    "latency_s": 2,
+    "stale_s": 1800,
+    "games_filled": 72,
+    "contracts": 5592.0,
+    "ret_c": 3.745675965665236,
+    "lo_c": -2.0637192662218564,
+    "hi_c": 7.8718261659384,
+    "net_usd": 209.4582,
+    "mean_price_c": 91.92238912732475,
+    "win_rate": 0.9579756795422032,
+    "games_lost": 3,
+    "worst_game_usd": -91.14349999999999,
+    "best_game_usd": 9.8425
+   },
+   "test": {
+    "games_filled": 8,
+    "contracts": 610.08,
+    "ret_c": 8.659323367427222,
+    "lo_c": 7.102351982466241,
+    "hi_c": 9.84238224417522,
+    "net_usd": 52.8288,
+    "mean_price_c": 91.20056386047732,
+    "win_rate": 1.0,
+    "games_lost": 0,
+    "worst_game_usd": 0.8414999999999999,
+    "best_game_usd": 9.8425
+   }
+  }
+ }
+}
