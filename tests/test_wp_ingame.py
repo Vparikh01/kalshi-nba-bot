@@ -339,3 +339,14 @@ def test_grid_states_strictly_before_and_clock_advanced():
     )
     # the basket at exactly 60 s is not known "before" 60 s
     assert wp.grid_states(st2, step_s=60)["margin"].to_list() == [0, 0]
+
+
+def test_save_load_round_trip(fitted, tmp_path):
+    models, _ = fitted
+    test = synthetic_states(20, seed=4)
+    for k, m in models.items():
+        m.save(tmp_path / f"{k}.joblib")
+        back = wp.WinProbModel.load(tmp_path / f"{k}.joblib")
+        assert back.kind == k
+        assert np.array_equal(back.predict(test), m.predict(test))
+        assert back.predict_state(3, 0, 4) == 1.0

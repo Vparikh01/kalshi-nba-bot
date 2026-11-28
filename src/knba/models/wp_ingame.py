@@ -444,6 +444,27 @@ class WinProbModel:
         won = (d["margin"].to_numpy() > 0).astype(float)
         return np.where(over, won, p)
 
+    def save(self, path: Path) -> None:
+        import joblib
+
+        payload = {"version": MODEL_VERSION, "kind": self.kind, "features": self.features}
+        joblib.dump(payload | {"est": self.est, "cfg": self.cfg.model_dump(mode="json")}, path)
+
+    @classmethod
+    def load(cls, path: Path) -> WinProbModel:
+        """Load a model saved by ``save`` (a trusted local file: joblib unpickles)."""
+        import joblib
+
+        d = joblib.load(path)
+        if d.get("version") != MODEL_VERSION:
+            raise ValueError(f"{path}: model version {d.get('version')} != {MODEL_VERSION}")
+        cfg = WpIngameCfg.model_validate(d["cfg"]) if "cfg" in d else None
+        m = cls(d["kind"], cfg or WpIngameCfg(train_seasons=["?"], holdout_season="??"))
+        if d["features"] != m.features:
+            raise ValueError(f"{path}: feature list differs from this code")
+        m.est = d["est"]
+        return m
+
     def predict_state(
         self, margin: int, secs_left: float, period: int, poss: int = 0, pre_margin: float = 0.0
     ) -> float:
@@ -572,13 +593,8 @@ def run(cfg: AppConfig, pbp_dir: Path, model_dir: Path, report_dir: Path) -> dic
 
     model_dir.mkdir(parents=True, exist_ok=True)
     report_dir.mkdir(parents=True, exist_ok=True)
-    import joblib
-
     for k, m in models.items():
-        joblib.dump(
-            {"version": MODEL_VERSION, "kind": k, "features": m.features, "est": m.est},
-            model_dir / f"wp_{k}.joblib",
-        )
+        m.save(model_dir / f"wp_{k}.joblib")
     for name, t in tables.items():
         t.write_csv(report_dir / f"{name}.csv")
 
