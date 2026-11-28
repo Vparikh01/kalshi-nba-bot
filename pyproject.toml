@@ -17,6 +17,8 @@ dependencies = [
     "pyarrow>=17.0",
     "numpy>=2.0",
     "matplotlib>=3.9",
+    "shin==0.2.2",
+    "scikit-learn>=1.5",
 ]
 
 [dependency-groups]

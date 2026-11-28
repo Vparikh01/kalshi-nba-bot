@@ -88,3 +88,27 @@ backfill:
 
 backtest:
   holdout_days: 14             # most recent N days of recorded games; only run/backtest.py --holdout reads it
+
+models:
+  devig:
+    method: power              # multiplicative | additive | power | shin (decisions D11)
+    default_weight: 1.0        # books not listed below
+    book_weights:              # lower-case book keys (Odds API `bookmakers[].key`, ESPN provider)
+      pinnacle: 3.0            # sharp, low margin
+      circasports: 2.0
+      betonlineag: 1.5
+      draftkings: 1.0
+      fanduel: 1.0
+      betmgm: 0.75
+      caesars: 0.75
+  wp_ingame:
+    train_seasons: ["2021-22", "2022-23", "2023-24"]
+    holdout_season: "2024-25"  # never used for fitting or tuning
+    prior_seasons: ["2020-21"] # game logs only: team ratings carried into 2021-22
+    prior_games: 10            # rating shrinkage: prior counts as this many games
+    prior_carryover: 0.6       # last season's net rating regressed 40% toward 0
+    seed: 20261127
+    hgb_max_iter: 300
+    hgb_learning_rate: 0.08
+    hgb_max_leaf_nodes: 31
+    hgb_min_samples_leaf: 200
