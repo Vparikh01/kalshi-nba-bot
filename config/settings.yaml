@@ -24,7 +24,7 @@ discovery:
   series_title_include: '\b(NBA|Pro Basketball)\b'
   series_title_exclude: "Women|WNBA|College|NCAA"
   competition: "Pro Basketball (M)"
-  scopes_include: [Game, Spread, Point Total]   # empty = every NBA series (see decisions D10)
+  scopes_include: [Game]   # game winner only (D10, D15); empty = every NBA series
   refresh_seconds: 600
 
 recorder:

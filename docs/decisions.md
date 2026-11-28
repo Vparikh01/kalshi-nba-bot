@@ -209,3 +209,12 @@ M4's L2 backtests therefore wait for our own recordings, about 3 weeks from 2026
 - Logistic regression: the fit is checked so that the smallest d logit/d margin over all states is ≥ 0. A negative raw-margin coefficient is allowed only while the `z_margin` term dominates.
 
 A finished game (0 s, period ≥ 4, non-zero margin) returns exactly 1 or 0; a tie at 0 s becomes overtime. Feed score fields are sometimes stale or garbage, so period markers and any score update that would lower either side's score are ignored. Games whose final PBP score still disagrees with the game log are dropped. Hyperparameters are fixed in `settings.models.wp_ingame`, and the holdout season was not used for tuning.
+
+## D15. Record game-winner markets only (2026-11-27)
+
+`discovery.scopes_include` is narrowed from `[Game, Spread, Point Total]` to `[Game]` (KXNBAGAME only). This supersedes the recording scope in D10.
+
+- **Why:** the M2 findings (`reports/M2_findings.md`) found both leads in game-winner markets: the pregame heavy-favorite pocket and the post-game liquidity effect. Spreads and totals showed no robust post-fee maker edge.
+- **Disk:** KXNBAGAME was about 12% of recorded order-book bytes (spreads about 48%, totals about 39%). Recording it alone cuts game-hour volume from about 140 MB/h compressed to about 20 MB/h, or roughly 150 MB a day. That keeps the free 30 GB Standard disk well within budget.
+- **Check:** a dry-run discovery against public REST on 2026-11-27 returned 62 open markets, all KXNBAGAME.
+- **Cost:** spread and total order books from 2026-11-27 onward are not recorded. Their settled trades stay available from the historical API, if M4 or later work needs them. Reverting is a one-line config change.
