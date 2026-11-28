@@ -1,0 +1,40 @@
+# S2 no_favorite (maker_fv on the favorite side only) backtest config (PLAN M4). Units: prices in 1/10,000 $ (100 = 1c),
+# sizes in 1/100 contract (100 = 1 contract). risk.* in whole contracts / dollars.
+strategy: no_favorite
+seed: 20261127
+series: [KXNBAGAME, KXNBASPREAD, KXNBATOTAL]
+params:
+  half_spread: 200        # 2c each side of fair value
+  size: 1000              # 10 contracts per quote
+  skew: 20                # 0.2c per contract of net inventory
+  max_position: 50        # contracts per market
+  requote: 100            # replace only when the target moves >= 1c
+  tick: 100
+  min_price: 500          # don't bid below 5c or above 95c
+  max_price: 9500
+  fair: micro             # G3 fallback: book micro-price until the M3 blend beats it
+  stale_s: 30
+  odds_move: 300
+  cooldown_s: 20
+  final_minutes: 2
+  run_points: 6
+  run_window_s: 60
+grid:                     # small, logged (PLAN); walk-forward picks among these
+  half_spread: [100, 200, 300]
+  skew: [0, 20]
+walk_forward_folds: 4
+risk:                     # sim-only limits; demo/live use config/risk.yaml
+  max_contracts_per_market: 50
+  max_contracts_per_game: 300
+  max_open_orders: 200
+  max_daily_loss_dollars: 200
+sim:
+  queue_model: fifo       # fifo | prorata
+  match_window_ms: 500    # trade <-> book-decrease pairing window
+  fee_rounding: exact     # exact | direct | fcm (sim/fees.py)
+  timer_ms: 1000
+latency:
+  feed_ms: 0              # recv_ns already includes the recorder VM's network delay
+  order_ms: 200           # PLAN: start 150-300 ms and test sensitivity
+  cancel_ms: 200
+  jitter_ms: 50

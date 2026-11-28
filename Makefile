@@ -1,4 +1,4 @@
-.PHONY: setup sync record curate validate backtest shadow test lint fmt list-markets summary pull-pbp train-wp
+.PHONY: setup sync record curate validate backtest backtest-holdout shadow test lint fmt list-markets summary pull-pbp train-wp
 
 UV ?= uv
 DATE ?= $(shell date -u +%Y-%m-%d)
@@ -27,10 +27,16 @@ pull-pbp:
 	$(UV) run python -m knba.data.nba_history --gamelog-only 2020-21 --seasons 2021-22 2022-23 2023-24 2024-25
 
 train-wp:
-	$(UV) run python -m knba.models.wp_ingame --config $(CONFIG)
+	$(UV) run python -m knba.models.wp_ingame --config config/settings.yaml
+
+STRATEGY ?= maker_fv
+CONFIG ?= config/strategies/$(STRATEGY).yaml
 
 backtest:
-	@echo "backtest is M4; not implemented yet" && exit 1
+	$(UV) run python -m knba.run.backtest --config $(CONFIG)
+
+backtest-holdout:
+	$(UV) run python -m knba.run.backtest --config $(CONFIG) --holdout
 
 shadow:
 	@echo "shadow is M5; not implemented yet" && exit 1

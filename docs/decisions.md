@@ -167,7 +167,30 @@ The free VM disk (9.7 GB, ~4 GB free) cannot hold every NBA market. With all 23,
 
 Decision: `discovery.scopes_include: [Game, Spread, Point Total]`, the same scopes as the M2 backfill (`backfill.scopes`) and the markets the strategy would trade first. This reverses the earlier "record every Pro Basketball (M) series" choice for budget reasons (D8). Props can be re-enabled by emptying the list if disk allows; the next measurement on the narrowed set decides whether a free 30 GB disk resize or off-box archiving is also needed for the 3 weeks M4 requires.
 
-## D11. De-vig methods and book weights (2026-11-27)
+## D11. Own simulator instead of vendoring PredictionMarketBench (2026-11-27)
+
+PLAN M4 says to vendor PredictionMarketBench into `sim/pmb/`. I built `knba.sim` on our curated tables instead, for four reasons:
+1. **License:** PMB declares MIT in `pyproject.toml` and its README but has no LICENSE file (D3). Vendoring code without one is what CLAUDE.md's vendoring rule is meant to prevent.
+2. **Replacements:** PMB's fee constants (Oct 2025) and its episode format would both have to be replaced. CLAUDE.md requires fees to come only from `sim/fees.py`, and we already have `book_events`/`trades` in our own units.
+3. **Our own needs:** the parts we need beyond PMB are ours anyway: trade/cancel pairing for FIFO, explicit NO exposure, seeded latency, and a separate strategy-side book for no look-ahead.
+4. **PMB's queue model:** it is FIFO behind displayed size (`env_ahead`), which `sim/queue.py` reproduces. Pro-rata is kept as the comparison mode PLAN asks for.
+
+PMB was used as a design reference only; no code was copied. Design notes are in `docs/sim.md`.
+
+Backtest risk limits come from each strategy config's `risk` block. `config/risk.yaml` stays all zero for demo/live until set deliberately.
+
+## D12. Oddpool historical order books: not used (2026-11-27)
+
+Oddpool's free tier includes historical Kalshi order books ([docs](https://docs.oddpool.com/kalshi/overview.md), [pricing](https://oddpool.com/pricing), [terms](https://oddpool.com/terms), read 2026-11-27). It doesn't fit:
+1. **Granularity:** the data is full-depth snapshots at 1-minute or 5-minute intervals only, from 2026-03-19, with no deltas. FIFO queue simulation needs every book change, which only our recorder captures.
+2. **Volume:** the free plan allows 1,000 requests a month at up to 200 rows each, with no bulk download (S3 dumps are Enterprise only).
+3. **Terms:** they forbid using the service for "trading automation" and limit the data to "personal, internal use".
+4. **Availability:** "Oddpool is no longer accepting new subscriptions."
+5. **Coverage:** NBA markets aren't confirmed.
+
+M4's L2 backtests therefore wait for our own recordings, about 3 weeks from 2026-11-27.
+
+## D13. De-vig methods and book weights (2026-11-27)
 
 `src/knba/models/devig.py` implements four per-book methods: `multiplicative` (proportional normalisation), `additive` (equal margin subtraction), `power` (solve `sum q_i^k = 1` by bisection, our own implementation per D3) and `shin` (the `shin` 0.2.2 package, MIT, free). Odds are parsed through `Decimal` (American `-110` is exactly `21/11` decimal). The consensus is a weighted arithmetic mean of per-book de-vigged probabilities, renormalised.
 
@@ -175,7 +198,7 @@ Decision: `discovery.scopes_include: [Game, Spread, Point Total]`, the same scop
 - Book weights live in `config/settings.yaml` under `models.devig.book_weights` (lower-case Odds API bookmaker keys); unlisted books get `default_weight`, a weight of 0 drops a book. The initial weights (Pinnacle 3, Circa 2, BetOnline 1.5, DraftKings/FanDuel 1, BetMGM/Caesars 0.75) are priors from the common view that Pinnacle/Circa are the sharpest markets. They are not fitted: the free odds feeds (D8) mostly have one book, and fitting weights needs weeks of recorded multi-book snapshots. **Open:** refit once the recorder has them.
 - New dependencies: `shin==0.2.2` and `scikit-learn` (BSD-3, free; pulls `scipy`, `joblib`, `threadpoolctl`, `narwhals`). No paid services.
 
-## D12. In-game win-probability model: data, prior, features (2026-11-27)
+## D14. In-game win-probability model: data, prior, features (2026-11-27)
 
 **Data.** `nba_api` 1.12.0 stats endpoints, free: `LeagueGameLog` (one call per season) and `PlayByPlayV3` (one call per game). Pulled with nba_api's default headers at ≤1 request/s, with backoff retries. The pull is resumable, with one gzipped JSON file per game under `data/external/nba_pbp/` (gitignored; `make pull-pbp`). stats.nba.com answered from the dev Mac on 2026-11-27; only occasional dropped connections were seen, and the retry handled them. Seasons: 2021-22, 2022-23 and 2023-24 for training; 2024-25 held out; the 2020-21 game log only seeds team ratings.
 

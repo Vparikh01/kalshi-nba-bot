@@ -91,7 +91,7 @@ backtest:
 
 models:
   devig:
-    method: power              # multiplicative | additive | power | shin (decisions D11)
+    method: power              # multiplicative | additive | power | shin (decisions D13)
     default_weight: 1.0        # books not listed below
     book_weights:              # lower-case book keys (Odds API `bookmakers[].key`, ESPN provider)
       pinnacle: 3.0            # sharp, low margin

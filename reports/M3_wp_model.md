@@ -11,8 +11,8 @@ Date: 2026-11-27. Git SHA `16d89b04ff85cf60e39981dfbd82d6c3484de89e`, config has
   - Evaluates on a held-out season.
   - Artifacts: `data/external/models/wp_ingame/{wp_lr,wp_hgb}.joblib` and `meta.json`. Load them with `WinProbModel.load`.
 - `knba.models.evaluate`: Brier score, log loss, calibration tables and per-group score tables, reusable for the later comparison against the Kalshi mid.
-- `knba.models.devig`: multiplicative, additive, power and Shin de-vig methods, plus a weighted consensus across books using `settings.models.devig` (D11).
-- Design decisions are in `docs/decisions.md` D11 and D12.
+- `knba.models.devig`: multiplicative, additive, power and Shin de-vig methods, plus a weighted consensus across books using `settings.models.devig` (D13).
+- Design decisions are in `docs/decisions.md` D13 and D14.
 
 ## Data
 | | seasons | games | state rows |

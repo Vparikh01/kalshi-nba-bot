@@ -1,0 +1,17 @@
+# S0 taker_baseline (PLAN M4): sanity check, expected to lose or not trade.
+strategy: taker_baseline
+seed: 20261127
+series: [KXNBAGAME, KXNBASPREAD, KXNBATOTAL]
+params:
+  size: 1000
+  buffer: 100
+  max_position: 50
+grid: {}
+walk_forward_folds: 4
+risk:
+  max_contracts_per_market: 50
+  max_contracts_per_game: 300
+  max_open_orders: 200
+  max_daily_loss_dollars: 200
+sim: {queue_model: fifo, match_window_ms: 500, fee_rounding: exact, timer_ms: 1000}
+latency: {feed_ms: 0, order_ms: 200, cancel_ms: 200, jitter_ms: 50}

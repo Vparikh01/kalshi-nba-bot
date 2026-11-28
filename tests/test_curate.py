@@ -133,6 +133,8 @@ def test_gap_invalidates_until_snapshot():
     s = c.finish()
     assert s["tob_checks_total"] == 2 and s["tob_checks_valid"] == 1
     assert s["tob_checks_excluded_invalid_book"] == 1 and s["tob_match_exact_rate"] == 1.0
+    kinds = [r["kind"] for r in c.rows["book_events"]]
+    assert kinds == ["snapshot", "level", "level", "invalid", "snapshot", "level", "level"]
 
 
 def test_reconnect_invalidates_and_delta_before_snapshot_is_unknown():
@@ -152,6 +154,7 @@ def test_negative_level_marks_book_invalid():
     c.process(f.snap([["0.3900", "1.00"]], []))
     c.process(f.delta("yes", "0.3900", "-2.00"))
     assert c.counts["negative_level"] == 1 and not c.books[M].valid
+    assert [r["kind"] for r in c.rows["book_events"]][-1] == "invalid"
 
 
 def test_dedupe_frames_and_trades():
