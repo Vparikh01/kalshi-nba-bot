@@ -22,3 +22,6 @@ build/
 # misc
 .DS_Store
 notebooks/.ipynb_checkpoints/
+
+# Claude Code agent worktrees
+/.claude/worktrees/

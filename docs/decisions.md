@@ -178,3 +178,14 @@ PLAN M4 says to vendor PredictionMarketBench into `sim/pmb/`. I built `knba.sim`
 PMB was used as a design reference only; no code was copied. Design notes are in `docs/sim.md`.
 
 Backtest risk limits come from each strategy config's `risk` block. `config/risk.yaml` stays all zero for demo/live until set deliberately.
+
+## D12. Oddpool historical order books: not used (2026-11-27)
+
+Oddpool's free tier includes historical Kalshi order books ([docs](https://docs.oddpool.com/kalshi/overview.md), [pricing](https://oddpool.com/pricing), [terms](https://oddpool.com/terms), read 2026-11-27). It doesn't fit:
+1. **Granularity:** the data is full-depth snapshots at 1-minute or 5-minute intervals only, from 2026-03-19, with no deltas. FIFO queue simulation needs every book change, which only our recorder captures.
+2. **Volume:** the free plan allows 1,000 requests a month at up to 200 rows each, with no bulk download (S3 dumps are Enterprise only).
+3. **Terms:** they forbid using the service for "trading automation" and limit the data to "personal, internal use".
+4. **Availability:** "Oddpool is no longer accepting new subscriptions."
+5. **Coverage:** NBA markets aren't confirmed.
+
+M4's L2 backtests therefore wait for our own recordings, about 3 weeks from 2026-11-27.
