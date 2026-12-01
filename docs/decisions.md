@@ -218,3 +218,12 @@ A finished game (0 s, period ≥ 4, non-zero margin) returns exactly 1 or 0; a t
 - **Disk:** KXNBAGAME was about 12% of recorded order-book bytes (spreads about 48%, totals about 39%). Recording it alone cuts game-hour volume from about 140 MB/h compressed to about 20 MB/h, or roughly 150 MB a day. That keeps the free 30 GB Standard disk well within budget.
 - **Check:** a dry-run discovery against public REST on 2026-11-27 returned 62 open markets, all KXNBAGAME.
 - **Cost:** spread and total order books from 2026-11-27 onward are not recorded. Their settled trades stay available from the historical API, if M4 or later work needs them. Reverting is a one-line config change.
+
+## D16. Recorder disk: measured growth and 30 GB resize (2026-12-01)
+
+The D15 estimate of about 150 MB a day was too low. The recorder VM's boot disk grew from 10 GB to 30 GB.
+
+- **Measured** (`du` of `data/raw/kalshi_ws/<date>` on the VM, game-winner only after the 2026-11-28 06:47 UTC restart): 522 MB on 2026-11-29, 349 MB on 2026-11-30, 312 MB part-day on 2026-12-01. Other sources add about 40 MB a day. Most of the 1.7 GB on 2026-11-28 is from before the restart, when every NBA series was recorded. Discovery keeps settled markets subscribed (118 markets on 2026-12-01, against 62 at the restart), which accounts for part of the gap. The `market_lifecycle_v2` channel also delivers messages for non-NBA markets (184k in 13 h). Filtering those is deferred so the recorder isn't touched during the M4 data window.
+- **Change:** with 1.1 GB free (89% used) on 2026-12-01, the disk was resized online to 30 GB in Cloud Shell (`gcloud compute disks resize`), then `growpart` and `resize2fs`. The recorder ran throughout, with no restart. Result: 20 GB free, about 50 days at 400 MB a day.
+- **Cost:** the VM is in `us-west2-c` with a `pd-balanced` disk. Neither is in GCP's Always Free tier (the e2-micro is free only in us-west1, us-central1 and us-east1; the free disk is 30 GB `pd-standard`). The estimate is about $10–13 a month (VM about $7, disk about $3, external IPv4 possibly about $3.65), paid from the $300 trial credit. Out-of-pocket cost during the trial is $0.
+- **Follow-up (before the trial ends, about 2027-02-20):** move the VM to us-west1 on a 30 GB `pd-standard` disk via a snapshot, then delete the snapshot. Otherwise the D8 budget is exceeded.
