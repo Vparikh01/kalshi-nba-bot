@@ -1,0 +1,24 @@
+{
+ "series": "KXNBAGAME",
+ "games_before": "2026-10-01",
+ "config_hash": "9d894857d4c77cb3",
+ "fees_verified": false,
+ "windows": [
+  "24h-1h",
+  "48h-1h",
+  "24h-6h",
+  "6h-1h",
+  "1h-0h",
+  "48h-0h"
+ ],
+ "floors_c": [
+  50,
+  60,
+  70,
+  80,
+  85,
+  88,
+  90,
+  92
+ ]
+}

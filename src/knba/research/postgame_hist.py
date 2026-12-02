@@ -54,7 +54,15 @@ def load(root: str = ".", start_min: int = 150) -> pl.DataFrame:
     t = (
         pl.scan_parquet(h / "trades" / SERIES / "*.parquet")
         .filter(~pl.col("is_block_trade"))
-        .select("ticker", "created_time", "yes_price", "no_price", "count", "taker_outcome_side")
+        .select(
+            "trade_id",
+            "ticker",
+            "created_time",
+            "yes_price",
+            "no_price",
+            "count",
+            "taker_outcome_side",
+        )
         .with_columns(ts=to_us("created_time"))
         .join(m.lazy(), on="ticker")
         .with_columns(ws=pl.col("start") + start_min * MIN_US, we=pl.col("close"))

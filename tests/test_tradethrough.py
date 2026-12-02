@@ -85,3 +85,16 @@ def test_improve_never_bids_below_best_bid_when_estimates_cross():
     t = _t([(-100, 2000, 1, "no"), (-30, 700, 5, "yes"), (70, 800, 4, "yes")])
     f = simulate(t, p)
     assert f["price"].to_list() == [9300]  # joined at the bid, not 79c
+
+
+def test_same_timestamp_trades_are_order_independent():
+    # two prints at the same instant set the bid estimate and both trade through a capped bid:
+    # the result must not depend on the order the rows arrive in
+    rows = [(-30, 700, 5, "yes"), (10, 600, 5, "yes"), (10, 800, 5, "yes")]
+    rows += [(70, 900, 80, "yes"), (70, 950, 80, "yes")]
+    t = _t(rows).with_columns(trade_id=pl.Series([f"t{i}" for i in range(len(rows))]))
+    out = set()
+    for seed in range(8):
+        f = simulate(t.sample(fraction=1.0, shuffle=True, seed=seed), P)
+        out.add(tuple(zip(f["price"].to_list(), f["count"].to_list(), strict=True)))
+    assert len(out) == 1

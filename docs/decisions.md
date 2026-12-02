@@ -245,3 +245,11 @@ Details: `reports/M4_strategy_search.md`.
   - It qualifies in about 3% of games, so only a handful of games before the planned G4 date.
   - G4 in December is therefore low-power; S2's PnL stays provisional until about 30 qualifying games.
 - **Not built:** ideas already documented as failing (table in the report). Kalshi's liquidity incentive program has no NBA game markets (checked 2026-12-02 via the public `/incentive_programs`).
+
+## D19. PLAN.md's original S2 rejected; S2 floor stays at 92c (2026-12-02)
+
+Details: `reports/M4_strategy_search.md` section 6, `reports/M4_s2_sweep/`. Training games only (before 2026-10-01), trade-through fill rule.
+- **Rejected:** PLAN.md's S2 as written (rest on the favorite at 50c+): −1.7c per contract (CI −3.8 to +0.3), −2.5% on stake, over 1,443 games. Floors of 70c and 80c are about break-even.
+- **Floor stays at 92c:** every fill-price bucket below 90c loses or is flat. Lowering the floor adds games, not edge.
+- **Open (user decision):** widen the window from 24h–1h to 48h–tip-off. That's about 20% more qualifying games (61 against 50 in training) at the same +6% on stake. Not applied yet.
+- **Fix:** the trade-through simulator now breaks same-timestamp ties on `trade_id`. Before, results could differ between runs by under 1%. Reruns changed no conclusion.

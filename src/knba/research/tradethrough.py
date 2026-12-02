@@ -96,7 +96,15 @@ def load_window(root: str = ".") -> pl.DataFrame:
     t = (
         pl.scan_parquet(h / "trades" / SERIES / "*.parquet")
         .filter(~pl.col("is_block_trade"))
-        .select("ticker", "created_time", "yes_price", "no_price", "count", "taker_outcome_side")
+        .select(
+            "trade_id",
+            "ticker",
+            "created_time",
+            "yes_price",
+            "no_price",
+            "count",
+            "taker_outcome_side",
+        )
         .with_columns(ts=to_us("created_time"))
         .join(m.lazy(), on="ticker")
         .with_columns(ws=pl.col("start") - WINDOW[0], we=pl.col("start") - WINDOW[1])
@@ -111,9 +119,12 @@ def load_window(root: str = ".") -> pl.DataFrame:
 def simulate(t: pl.DataFrame, p: Params, *, cap: int = CAP) -> pl.DataFrame:
     """Fills of one parameter point. ``t``: ticker, game, ts, ws, we, yes_price, no_price,
     count, taker_outcome_side, result. Returns one row per (partial) fill."""
+    # trades can share a timestamp: trade_id breaks ties so the cap and the latest-price
+    # estimates are deterministic
+    tie = ["trade_id"] if "trade_id" in t.columns else []
     px = pl.col("yes_price") if p.side == "yes" else pl.col("no_price")
     hit = pl.col("taker_outcome_side") != p.side  # taker bought the other side -> our bids
-    d = t.with_columns(px=px, hit=hit).sort("ticker", "ts")
+    d = t.with_columns(px=px, hit=hit).sort("ticker", "ts", *tie)
     lat, step = p.latency_s * US, p.decision_s * US
     # the decision whose quote is live at ts: the latest T = ws + k*step with T + lat <= ts
     d = d.with_columns(k=((pl.col("ts") - pl.col("ws") - lat) // step))
@@ -122,12 +133,14 @@ def simulate(t: pl.DataFrame, p: Params, *, cap: int = CAP) -> pl.DataFrame:
     for name, cond in (("bid", pl.col("hit")), ("ask", ~pl.col("hit"))):
         s = (
             d.filter(cond)
-            .select("ticker", pl.col("ts").alias(f"{name}_ts"), pl.col("px").alias(name))
+            .select("ticker", pl.col("ts").alias(f"{name}_ts"), pl.col("px").alias(name), *tie)
             .with_columns(key=pl.col(f"{name}_ts") + 1)  # strictly before T: ts < T <=> ts+1 <= T
-            .sort("ticker", "key")
+            .sort("ticker", "key", *tie)
+            .unique(["ticker", "key"], keep="last", maintain_order=True)  # last trade at a ts
+            .drop(tie)
         )
         state.append(s)
-    q = d.filter(pl.col("k") >= 0).sort("ticker", "T")
+    q = d.filter(pl.col("k") >= 0).sort("ticker", "T", *tie)
     for s in state:
         q = q.join_asof(
             s, left_on="T", right_on="key", by="ticker", strategy="backward", check_sortedness=False
@@ -149,7 +162,7 @@ def simulate(t: pl.DataFrame, p: Params, *, cap: int = CAP) -> pl.DataFrame:
         & pl.col("b").is_not_null()
         & (pl.col("px") < pl.col("b"))
         & (pl.col("ts") < pl.col("we"))
-    ).sort("ticker", "ts")
+    ).sort("ticker", "ts", *tie)
     c = pl.when(pl.col("elig")).then(pl.col("count")).otherwise(0)
     q = q.with_columns(cum=c.cum_sum().over("ticker"))
     q = q.with_columns(fill=pl.col("cum").clip(0, cap) - (pl.col("cum") - c).clip(0, cap)).filter(

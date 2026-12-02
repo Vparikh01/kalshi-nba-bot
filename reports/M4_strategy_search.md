@@ -68,3 +68,52 @@ The end-to-end engine test confirms the strategy improves the bid, gets filled a
 1. **M4 now centers on S2 alone.** G4 can be run in December only on a handful of qualifying games. Either accept a low-power G4 (on the order of 5 games) or extend the recording window before G4. **Recommendation:** keep recording, run G4 on schedule as a plumbing and sanity check, and treat its PnL as provisional until about 30 qualifying games exist.
 2. **M5 shadow mode is the same bet:** it also needs qualifying games, so starting it early on the VM gains the most time.
 3. **No other NBA game-market idea is left that isn't already documented as failing.**
+
+## 6. Follow-up: PLAN.md's original S2 and tweaked S2 settings (2026-12-02)
+
+Code: [s2_sweep.py](../src/knba/research/s2_sweep.py). Outputs: `reports/M4_s2_sweep/` (`grid.csv`, `buckets.csv`, `periods.csv`). Same trade-through fill rule and fees as section 3. **Only training games** (1,445, before 2026-10-01) are used. The 2026-27 season was already scored once, and this sweep takes 48 more looks, so the test season is not used again.
+
+Differences from the strategy:
+- The sweep quotes YES on the favorite's market and NO on the underdog's, each capped at 100 contracts, so up to 200 per game. The strategy caps the game at 100.
+- Read the dollar columns as relative, not as the strategy's dollars.
+
+**The original S2 (any favorite at 50c or more) loses.** Window 24h to 1h, return per dollar staked:
+
+| floor | games filled | return, c/contract | 95% CI | net $ | return on stake | games lost |
+|---|---|---|---|---|---|---|
+| 50c (PLAN.md S2) | 1,443 | −1.7 | −3.8 to +0.3 | −4,839 | −2.5% | 529 |
+| 70c | 743 | −0.6 | −3.8 to +2.2 | −837 | −0.8% | 160 |
+| 80c | 379 | −0.1 | −3.9 to +3.5 | −36 | −0.1% | 58 |
+| 85c | 230 | +1.6 | −2.5 to +5.3 | +624 | +1.8% | 24 |
+| 90c | 93 | +3.8 | −1.0 to +7.2 | +535 | +4.1% | 5 |
+| **92c (current)** | **50** | **+5.6** | **+3.2 to +6.9** | **+407** | **+6.0%** | **1** |
+
+**The edge is only in the 90–94c fills.** Every fill bucket below 90c loses; the floor-85 row is positive only because it contains the 90c+ fills:
+
+| fill price | games | return on stake | 95% CI, c/contract | games lost |
+|---|---|---|---|---|
+| 50–80c | 419–525 per band | −1.6% to −4.5% | all include or sit below 0 | 110–255 per band |
+| 80–85c | 178 | −3.3% | −9.4 to +3.4 | 38 |
+| 85–90c | 161 | −0.3% | −5.9 to +5.3 | 20 |
+| 90–92c | 50 | +6.0% | −0.3 to +9.4 | 3 |
+| 92–94c | 30 | +8.1% | +7.3 to +7.6 | 0 |
+| 94c+ | 21 | +2.3% | −4.7 to +5.5 | 1 |
+
+So lowering the floor to get more qualifying games adds games without adding edge.
+
+**Window.** At the 92c floor every window earns about +6% on stake:
+
+| window before tip | games filled | net $ | return on stake | games lost |
+|---|---|---|---|---|
+| 24h–1h (current) | 50 | +407 | +6.0% | 1 |
+| 24h–6h | 48 | +366 | +5.9% | 1 |
+| 6h–1h | 39 | +264 | +6.2% | 0 |
+| 1h–0h (last hour) | 24 | +146 | +6.0% | 0 |
+| 48h–1h | 60 | +542 | +6.1% | 2 |
+| **48h–0h** | **61** | **+544** | **+6.1%** | **2** |
+
+The only setting that helps the binding constraint (too few qualifying games) without diluting the return is the wider window: 48h to tip-off gives about 20% more filled games (61 against 50) at the same return. The extra loss is the $67 game already in the 24h window plus one small one.
+
+**Stability.** Every 92c fill in training is from 2025-26 (the 2025 playoffs, 86 games, had no favorite at 92c+). The S2 evidence is therefore one regular season plus the 11 test games in section 3.
+
+**Simulator fix found here.** Trades that share a timestamp were sorted in arbitrary order, so the 100-contract cap and the "latest bid" estimate could differ between runs (85c floor: $616 on one run, $624 on the next). Ties now break on `trade_id`, with a test that shuffles same-time trades. Rerunning section 3's study moved its numbers by at most 0.1c per contract; the chosen points and conclusions are unchanged. The post-game study (section 2) moved by under 0.01c; its conclusion is unchanged.
