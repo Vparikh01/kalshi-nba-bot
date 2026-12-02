@@ -11,7 +11,14 @@ Market metadata comes from local files only (no API calls during a backtest):
 * fee type / multiplier per series: ``external/kalshi_hist/series.parquet`` (backfill)
 * results: ``determined``/``settled`` lifecycle messages in curated ``lifecycle``, else
   ``external/kalshi_hist/markets/*.parquet`` (backfill of settled markets)
-* game start: ``external/kalshi_hist/games.parquet`` (Kalshi milestones), if present
+* game start: curated ``milestones`` (recorded Kalshi milestones), else
+  ``external/kalshi_hist/games.parquet`` (backfill), if present. It is the *scheduled* tip-off,
+  known days ahead, so strategies may use it at any time (``MarketMeta.tip_ns``).
+
+Side channel: curated ``espn_games`` (ESPN scoreboard polls) become ``SideEvent(kind="game")``
+rows at their receive time, emitted only when the game's state changes. Payload: ``state``
+(pre/in/post), ``completed``, ``period``, ``clock_s``, ``home``/``away`` scores and
+``home_team``/``away_team`` in Kalshi codes.
 """
 
 from __future__ import annotations
@@ -21,12 +28,17 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import polars as pl
 
 from knba.config import AppConfig
 from knba.sim.engine import MarketRow
-from knba.strategy.base import MarketMeta
+from knba.strategy.base import MarketMeta, SideEvent
+
+ET = ZoneInfo("America/New_York")
+# ESPN team abbreviations that differ from Kalshi's ticker codes
+ESPN_TO_KALSHI = {"GS": "GSW", "NY": "NYK", "SA": "SAS", "NO": "NOP", "UTAH": "UTA", "WSH": "WAS"}
 
 _MONTH_NAMES = ("JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC")
 _MONTHS = {m: i for i, m in enumerate(_MONTH_NAMES, 1)}
@@ -43,6 +55,17 @@ def series_of(ticker: str) -> str:
 def game_date(key: str) -> date:
     """``26NOV28MIANYK`` -> 2026-11-28."""
     return date(2000 + int(key[:2]), _MONTHS[key[2:5]], int(key[5:7]))
+
+
+def kalshi_team(espn: str) -> str:
+    return ESPN_TO_KALSHI.get(espn, espn)
+
+
+def espn_game_key(start_ns: int, away: str, home: str) -> str:
+    """Kalshi game key for an ESPN game: US Eastern date of tip-off + away + home codes,
+    e.g. LAC at GSW tipping 2026-11-30 01:30 UTC -> ``26NOV29LACGSW``."""
+    d = datetime.fromtimestamp(start_ns / 1e9, UTC).astimezone(ET).date()
+    return f"{d:%y}{_MONTH_NAMES[d.month - 1]}{d:%d}{kalshi_team(away)}{kalshi_team(home)}"
 
 
 @dataclass
@@ -103,12 +126,46 @@ class Catalog:
             )
             frames.append(("trade", t))
         merged = []
+        for i, ev in enumerate(self.side_events(game)):
+            merged.append((ev.t, 2, i, "side", ev))
         for kind, df in frames:
             for d in df.iter_rows(named=True):
                 merged.append((d["recv_ns"], d["_src"], d["_i"], kind, d))
         merged.sort(key=lambda x: x[:3])
         for t, _, _, kind, d in merged:
             yield MarketRow(t, kind, d)
+
+    def side_events(self, game: str) -> list[SideEvent]:
+        """ESPN game-state changes for ``game``, in receive order."""
+        lf = self._scan("espn_games")
+        if lf is None:
+            return []
+        df = lf.filter(pl.col("start_ns").is_not_null()).collect()
+        if df.is_empty():
+            return []
+        ids = df.select("game_id", "start_ns", "away", "home").unique("game_id")
+        keys = {
+            r["game_id"]: espn_game_key(r["start_ns"], r["away"], r["home"])
+            for r in ids.iter_rows(named=True)
+        }
+        mine = [g for g, k in keys.items() if k == game]
+        df = df.filter(pl.col("game_id").is_in(mine)).sort("recv_ns")
+        out, last = [], None
+        for r in df.iter_rows(named=True):
+            payload = {
+                "state": r["state"],
+                "completed": r["completed"],
+                "period": r["period"],
+                "clock_s": r["clock_s"],
+                "home": r["home_score"],
+                "away": r["away_score"],
+                "home_team": kalshi_team(r["home"]),
+                "away_team": kalshi_team(r["away"]),
+            }
+            if payload != last:
+                out.append(SideEvent(r["recv_ns"], "game", game, payload))
+                last = payload
+        return out
 
     # ------------------------------------------------------------------ metadata
     def fee_types(self) -> dict[str, tuple[str, str]]:
@@ -145,6 +202,15 @@ class Catalog:
         return out
 
     def start_ns(self, game: str) -> int | None:
+        lf = self._scan("milestones")
+        if lf is not None:
+            df = (
+                lf.filter(pl.col("event_ticker").str.ends_with(f"-{game}"))
+                .sort("recv_ns")
+                .collect()
+            )
+            if not df.is_empty():
+                return int(df["start_ns"][0])  # first recorded schedule
         p = self.hist / "games.parquet"
         if not p.exists():
             return None
@@ -157,6 +223,7 @@ class Catalog:
 
     def meta_fn(self, fee_types: dict[str, tuple[str, str]]):
         cache: dict[str, MarketMeta] = {}
+        tips: dict[str, int | None] = {}
 
         def meta(m: str) -> MarketMeta:
             v = cache.get(m)
@@ -168,7 +235,10 @@ class Catalog:
                         "--series-meta-only` to fetch series metadata"
                     )
                 ft, mult = fee_types[s]
-                v = cache[m] = MarketMeta(m, s, game_key(m), ft, mult)
+                g = game_key(m)
+                if g not in tips:
+                    tips[g] = self.start_ns(g)
+                v = cache[m] = MarketMeta(m, s, g, ft, mult, tip_ns=tips[g])
             return v
 
         return meta

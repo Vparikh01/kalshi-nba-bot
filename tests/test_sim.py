@@ -5,6 +5,8 @@ Hand-computed scenarios on tiny synthetic books. Prices in 1/10,000 $, sizes in 
 
 from __future__ import annotations
 
+import dataclasses
+
 import pytest
 
 from knba.broker.sim import SimExchange
@@ -295,3 +297,22 @@ def test_same_timestamp_event_storm_raises(fees):
     )
     with pytest.raises(RuntimeError, match="same timestamp"):
         run(rows, RejectLooper(), fees, limits=tight)
+
+
+def test_pregame_favorite_end_to_end_fill_and_settlement(fees):
+    """S2 through the engine: inside the window it improves a 93c favorite bid to 94c, a
+    taker selling at 94c fills it ahead of the (empty) 94c queue, and it settles as a win."""
+    from knba.strategy.pregame_favorite import PregameFavorite, PregameParams
+
+    tip = T0 + 5 * 3600 * S
+    rows = [
+        *snap(T0, [(9300, 1000)], [(400, 1000)]),  # YES bid 93c, NO bid 4c (YES ask 96c)
+        trade(T0 + 10 * S, 9400, 300, "no"),  # taker sells YES at 94c: hits our 94c bid
+        delta(T0 + 20 * S, "yes", 9300, 100, 1100),
+    ]
+    ex = SimExchange(fees, lambda m: dataclasses.replace(meta(m), tip_ns=tip), queue_model="fifo")
+    lat = Latency(LatencyCfg(order_ms=100, cancel_ms=100, jitter_ms=0), seed=1)
+    bt = Backtest(PregameFavorite(PregameParams()), ex, lat, limits=LIMITS, timer_ms=1000)
+    res = bt.run(rows, {M: "yes"})
+    assert [(f["side"], f["price"], f["count"]) for f in res.fills] == [("yes", 9400, 300)]
+    assert res.settlement[M]["result"] == "yes"

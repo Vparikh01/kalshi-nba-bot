@@ -1,0 +1,33 @@
+# S2 pregame_favorite backtest config (M2 lead 1; reports/M4_tradethrough.md). Units: prices in
+# 1/10,000 $ (100 = 1c), sizes in 1/100 contract. risk.* in whole contracts / dollars.
+# Parameters fixed from the historical trade-through study (training seasons only); they are
+# not tuned on recorded order books.
+strategy: pregame_favorite
+seed: 20261127
+series: [KXNBAGAME]
+params:
+  min_price: 9200         # bid only where the favorite's best bid is >= 92c
+  max_price: 9900
+  mode: improve           # one tick above the best bid, inside the spread
+  window_start_s: 86400   # tip-off - 24h
+  window_end_s: 3600      # tip-off - 1h
+  max_position: 100       # contracts per market
+  max_game: 100           # contracts per game (both markets): the per-game loss limit
+  stale_s: 1800
+grid: {}                  # no grid: the point was chosen on historical trades
+walk_forward_folds: 1
+risk:                     # sim-only backstop; the strategy enforces its own caps. Loose enough
+  max_contracts_per_market: 200   # that a replace isn't rejected while the old order's cancel
+  max_contracts_per_game: 300     # is in flight.
+  max_open_orders: 50
+  max_daily_loss_dollars: 500
+sim:
+  queue_model: fifo
+  match_window_ms: 500
+  fee_rounding: exact
+  timer_ms: 1000
+latency:
+  feed_ms: 0
+  order_ms: 200
+  cancel_ms: 200
+  jitter_ms: 50

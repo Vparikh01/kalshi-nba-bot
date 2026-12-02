@@ -86,6 +86,25 @@ ESPN_ODDS = {
     "ml_away": STR,
 }
 
+# ESPN scoreboard game state, one row per game per successful poll (receive time recv_ns).
+# Team codes are ESPN's (GS, NY, SA, NO, UTAH, WSH...); episodes.py maps them to Kalshi's.
+ESPN_GAMES = {
+    "recv_ns": I64,
+    "game_id": STR,
+    "start_ns": I64,  # scheduled tip-off (ESPN event date)
+    "state": STR,  # pre | in | post
+    "completed": BOOL,
+    "period": I64,
+    "clock_s": pl.Float64,
+    "home": STR,
+    "away": STR,
+    "home_score": I64,
+    "away_score": I64,
+}
+
+# Kalshi milestones (scheduled tip-off per game event), as first recorded by the recorder.
+MILESTONES = {"recv_ns": I64, "event_ticker": STR, "start_ns": I64, "status": STR}
+
 TABLES = {
     "book_events": BOOK_EVENTS,
     "top_of_book": TOP_OF_BOOK,
@@ -94,6 +113,8 @@ TABLES = {
     "lifecycle": LIFECYCLE,
     "tob_checks": TOB_CHECKS,
     "espn_odds": ESPN_ODDS,
+    "espn_games": ESPN_GAMES,
+    "milestones": MILESTONES,
 }
 
 

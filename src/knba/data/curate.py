@@ -34,7 +34,7 @@ import os
 from collections import Counter
 from collections.abc import Iterable, Iterator
 from datetime import date as date_cls
-from datetime import timedelta
+from datetime import datetime, timedelta
 from pathlib import Path
 
 import polars as pl
@@ -403,6 +403,89 @@ def curate_espn(records: Iterable[dict]) -> list[dict]:
     return out
 
 
+def _iso_ns(s: str | None) -> int | None:
+    if not s:
+        return None
+    try:
+        dt = datetime.fromisoformat(s.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return int(dt.timestamp()) * 1_000_000_000
+
+
+def _int_or_none(v) -> int | None:
+    try:
+        return int(v)
+    except (TypeError, ValueError):
+        return None
+
+
+def curate_espn_games(records: Iterable[dict]) -> list[dict]:
+    """Game state per ESPN scoreboard poll. Raw records marked ``unchanged`` (no body) repeat
+    the previous body, so they add no new state and are skipped."""
+    out = []
+    for r in records:
+        if r.get("resource") != "espn_scoreboard" or r.get("status") != 200 or "raw" not in r:
+            continue
+        try:
+            data = json.loads(r["raw"])
+        except json.JSONDecodeError:
+            continue
+        for ev in data.get("events") or []:
+            try:
+                comp = ev["competitions"][0]
+                side = {c["homeAway"]: c for c in comp["competitors"]}
+                home, away = side["home"], side["away"]
+            except (KeyError, IndexError):
+                continue
+            st = ev.get("status") or {}
+            typ = st.get("type") or {}
+            clock = st.get("clock")
+            out.append(
+                {
+                    "recv_ns": r["recv_ns"],
+                    "game_id": str(ev.get("id")),
+                    "start_ns": _iso_ns(ev.get("date")),
+                    "state": typ.get("state"),
+                    "completed": bool(typ.get("completed")),
+                    "period": _int_or_none(st.get("period")),
+                    "clock_s": None if clock is None else float(clock),
+                    "home": home["team"]["abbreviation"],
+                    "away": away["team"]["abbreviation"],
+                    "home_score": _int_or_none(home.get("score")),
+                    "away_score": _int_or_none(away.get("score")),
+                }
+            )
+    return out
+
+
+def curate_milestones(records: Iterable[dict]) -> list[dict]:
+    """Scheduled tip-off per Kalshi game event, from the recorder's ``/milestones`` records."""
+    out = []
+    for r in records:
+        if not str(r.get("resource", "")).startswith("milestone:") or "raw" not in r:
+            continue
+        try:
+            items = json.loads(r["raw"])
+        except json.JSONDecodeError:
+            continue
+        for m in items if isinstance(items, list) else []:
+            start = _iso_ns(m.get("start_date"))
+            if start is None:
+                continue
+            status = str((m.get("details") or {}).get("status", ""))
+            for et in m.get("related_event_tickers") or []:
+                out.append(
+                    {
+                        "recv_ns": r["recv_ns"],
+                        "event_ticker": et,
+                        "start_ns": start,
+                        "status": status,
+                    }
+                )
+    return out
+
+
 # ------------------------------------------------------------------ IO
 
 
@@ -448,6 +531,9 @@ def curate_day(cfg: AppConfig, day: str) -> dict:
     stats = cur.finish()
     odds_files = sorted((raw / "odds" / day).glob("*.jsonl.gz"))
     cur.rows["espn_odds"] = curate_espn(merged_records(odds_files))
+    cur.rows["espn_games"] = curate_espn_games(merged_records(odds_files))
+    live_files = sorted((raw / "kalshi_live" / day).glob("*.jsonl.gz"))
+    cur.rows["milestones"] = curate_milestones(merged_records(live_files))
     for name, schema in TABLES.items():
         _write_parquet(frame(cur.rows[name], schema), out_root / name / f"date={day}.parquet")
     sp = _state_path(cfg, day)

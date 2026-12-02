@@ -167,6 +167,7 @@ class MarketMeta:
     fee_type: str
     fee_multiplier: str = "1"
     close_ns: int | None = None
+    tip_ns: int | None = None  # scheduled tip-off, known before the game (Kalshi milestone)
 
 
 @dataclass(slots=True)

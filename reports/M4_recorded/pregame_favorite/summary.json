@@ -1,0 +1,30 @@
+{
+ "strategy": "pregame_favorite",
+ "params": {
+  "min_price": 9200,
+  "max_price": 9900,
+  "mode": "improve",
+  "window_start_s": 86400,
+  "window_end_s": 3600,
+  "max_position": 100,
+  "max_game": 100,
+  "stale_s": 1800
+ },
+ "git_sha": "14eeb945d2b4de6eddbb25fcfc56b166a3e60020",
+ "config_hash": "9d894857d4c77cb3",
+ "fees_verified": false,
+ "games": 59,
+ "games_with_window": 26,
+ "games_full_window": 21,
+ "games_filled": 0,
+ "contracts": 0.0,
+ "net_usd": {
+  "fifo": 0.0,
+  "prorata": 0.0,
+  "plus100ms": 0.0
+ },
+ "fees_usd": 0.0,
+ "net_c_per_contract": null,
+ "worst_game_usd": 0.0,
+ "best_game_usd": 0.0
+}

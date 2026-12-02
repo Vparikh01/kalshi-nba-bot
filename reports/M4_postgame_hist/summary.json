@@ -1,0 +1,50 @@
+{
+ "series": "KXNBAGAME",
+ "games_train": 1442,
+ "games_test": 337,
+ "fees_verified": false,
+ "config_hash": "9d894857d4c77cb3",
+ "chosen": {
+  "start_min": 165,
+  "min_price": 9700,
+  "mode": "join"
+ },
+ "train": {
+  "start_min": 165,
+  "min_price": 9700,
+  "mode": "join",
+  "games_filled": 68,
+  "contracts": 11053.88,
+  "ret_c": -1.6866584402942677,
+  "lo_c": -7.6963347740272665,
+  "hi_c": 2.0156269476709308,
+  "net_usd": -186.4412,
+  "mean_price_c": 98.03429745935364,
+  "win_rate": 0.9638136111483027,
+  "games_lost": 2,
+  "worst_game_usd": -196.06889999999999,
+  "best_game_usd": 5.898
+ },
+ "test": {
+  "games_filled": 17,
+  "contracts": 3000.0,
+  "ret_c": 1.7034966666666669,
+  "lo_c": 1.3399995454545455,
+  "hi_c": 2.0813533823529413,
+  "net_usd": 51.1049,
+  "mean_price_c": 98.26666666666667,
+  "win_rate": 1.0,
+  "games_lost": 0,
+  "worst_game_usd": 0.9825999999999999,
+  "best_game_usd": 5.898
+ },
+ "params_fixed": {
+  "side": "no",
+  "min_price": 9000,
+  "max_price": 9900,
+  "mode": "join",
+  "decision_s": 60,
+  "latency_s": 2,
+  "stale_s": 600
+ }
+}

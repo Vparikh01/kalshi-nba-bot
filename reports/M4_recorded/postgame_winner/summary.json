@@ -1,0 +1,26 @@
+{
+ "strategy": "postgame_winner",
+ "params": {
+  "min_price": 9500,
+  "max_price": 9900,
+  "mode": "improve",
+  "max_position": 100
+ },
+ "git_sha": "14eeb945d2b4de6eddbb25fcfc56b166a3e60020",
+ "config_hash": "9d894857d4c77cb3",
+ "fees_verified": false,
+ "games": 59,
+ "games_with_window": 22,
+ "games_full_window": 0,
+ "games_filled": 0,
+ "contracts": 0.0,
+ "net_usd": {
+  "fifo": 0.0,
+  "prorata": 0.563921,
+  "plus100ms": 0.0
+ },
+ "fees_usd": 0.0,
+ "net_c_per_contract": null,
+ "worst_game_usd": 0.0,
+ "best_game_usd": 0.0
+}

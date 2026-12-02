@@ -42,6 +42,8 @@ from knba.sim.latency import Latency, LatencyCfg
 from knba.sim.metrics import fill_rows, game_summary
 from knba.strategy.maker_fv import MakerFV, MakerParams
 from knba.strategy.no_favorite import NoFavorite
+from knba.strategy.postgame_winner import PostgameParams, PostgameWinner
+from knba.strategy.pregame_favorite import PregameFavorite, PregameParams
 from knba.strategy.risk import RiskLimits
 from knba.strategy.taker_baseline import TakerBaseline, TakerParams
 
@@ -63,6 +65,10 @@ def make_strategy(name: str, params: dict, fees: FeeSchedule):
         return MakerFV(MakerParams.from_mapping(params))
     if name == "no_favorite":
         return NoFavorite(MakerParams.from_mapping(params))
+    if name == "pregame_favorite":
+        return PregameFavorite(PregameParams.from_mapping(params))
+    if name == "postgame_winner":
+        return PostgameWinner(PostgameParams.from_mapping(params))
     if name == "taker_baseline":
         return TakerBaseline(TakerParams.from_mapping(params), fees)
     raise ValueError(f"unknown strategy {name!r}")

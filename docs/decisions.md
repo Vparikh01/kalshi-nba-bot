@@ -227,3 +227,21 @@ The D15 estimate of about 150 MB a day was too low. The recorder VM's boot disk 
 - **Change:** with 1.1 GB free (89% used) on 2026-12-01, the disk was resized online to 30 GB in Cloud Shell (`gcloud compute disks resize`), then `growpart` and `resize2fs`. The recorder ran throughout, with no restart. Result: 20 GB free, about 50 days at 400 MB a day.
 - **Cost:** the VM is in `us-west2-c` with a `pd-balanced` disk. Neither is in GCP's Always Free tier (the e2-micro is free only in us-west1, us-central1 and us-east1; the free disk is 30 GB `pd-standard`). The estimate is about $10–13 a month (VM about $7, disk about $3, external IPv4 possibly about $3.65), paid from the $300 trial credit. Out-of-pocket cost during the trial is $0.
 - **Follow-up (before the trial ends, about 2027-02-20):** move the VM to us-west1 on a 30 GB `pd-standard` disk via a snapshot, then delete the snapshot. Otherwise the D8 budget is exceeded.
+
+## D17. Game state from ESPN; tip-off from recorded milestones (2026-12-02)
+
+- **Problem:** cdn.nba.com returns HTTP 403 to the GCP recorder VM for hours at a time (2026-11-30: 4,829 play-by-play and 526 scoreboard denials; final status seen up to 2 h late). Kalshi `/live_data/batch` returns `{"live_datas": null}` for NBA games.
+- **Change:** curation writes `espn_games` (ESPN scoreboard state per poll: state, completed, period, clock, scores) and `milestones` (Kalshi scheduled tip-off per event). `Catalog` replays ESPN changes as `SideEvent(kind="game")` and sets `MarketMeta.tip_ns` from the first-recorded milestone. ESPN team codes are mapped to Kalshi's (`GS`→`GSW`, `NY`→`NYK`, `SA`→`SAS`, `NO`→`NOP`, `UTAH`→`UTA`, `WSH`→`WAS`).
+- **No look-ahead:** ESPN rows carry their receive time. The tip-off is the schedule, known days ahead.
+- **Not changed:** the recorder still polls cdn.nba.com; its data is kept but not used for decisions.
+
+## D18. Post-game winner bid dropped; M4 centers on S2 pregame favorite (2026-12-02)
+
+Details: `reports/M4_strategy_search.md`.
+- **Dropped:** post-game bids on the decided winner (M2 lead 2).
+  - Historically, the time-based version loses on all 12 training grid points.
+  - On recorded books, Kalshi halts trading a median of 98 s after the ESPN final, and the 99c queue (65k to 1.5M contracts, placed during the game) is never cleared by post-final selling (0 of 22 games).
+- **Kept:** `pregame_favorite`, with parameters fixed from the trade-through study (92c minimum, one tick improve, 24h to 1h, 100 contracts per game).
+  - It qualifies in about 3% of games, so only a handful of games before the planned G4 date.
+  - G4 in December is therefore low-power; S2's PnL stays provisional until about 30 qualifying games.
+- **Not built:** ideas already documented as failing (table in the report). Kalshi's liquidity incentive program has no NBA game markets (checked 2026-12-02 via the public `/incentive_programs`).
