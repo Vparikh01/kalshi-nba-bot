@@ -1,0 +1,12 @@
+# Shadow broker (PLAN M5 realism track): runs strategies on live recorder data and places no
+# orders. Read by `python -m knba.broker.shadow`; see src/knba/broker/shadow.py.
+dir: data/state/shadow         # ledger, checkpoint, status.json (mutable state, not raw)
+start_hour: "20261202T00"      # first UTC hour to read on a fresh start
+seed_books: data/state/shadow/seed/book_state-2026-12-01.json.gz  # curated end of the previous day
+strategies:
+  - config/strategies/pregame_favorite.yaml   # S2. S1 (maker_fv) stays an offline baseline:
+                                              # an e2-micro can't run it all day (D20)
+lag_s: 10                      # hold records this long so the sources interleave in order
+poll_s: 2
+checkpoint_every_s: 300
+status_every_s: 30

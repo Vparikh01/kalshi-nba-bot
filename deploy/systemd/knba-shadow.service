@@ -1,0 +1,42 @@
+[Unit]
+Description=knba shadow broker: strategies on live recorder data (paper only; places no orders)
+After=knba-recorder.service
+Wants=knba-recorder.service
+
+[Service]
+Type=simple
+User=knba
+Group=knba
+WorkingDirectory=/opt/knba
+# No EnvironmentFile: the shadow needs no keys. It reads data/raw and data/spool and writes only
+# data/state/shadow (enforced below).
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/opt/knba/.venv/bin/python -m knba.broker.shadow --config config/shadow.yaml
+# SIGTERM -> checkpoint, then exit
+KillSignal=SIGTERM
+TimeoutStopSec=120
+Restart=always
+RestartSec=30
+# Exit code 5 = checkpoint from incompatible code: needs a manual --reset, don't loop.
+RestartPreventExitStatus=5
+# The recorder comes first on a 1 GB, shared-core VM
+# Steady ~180 MB, peaks ~330 MB in the busiest hour (measured 2026-12-02); swap absorbs the rest
+MemoryHigh=350M
+MemoryMax=500M
+Nice=15
+CPUWeight=20
+IOWeight=20
+
+# Hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/opt/knba/data/state/shadow
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target

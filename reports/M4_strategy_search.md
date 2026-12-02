@@ -117,3 +117,17 @@ The only setting that helps the binding constraint (too few qualifying games) wi
 **Stability.** Every 92c fill in training is from 2025-26 (the 2025 playoffs, 86 games, had no favorite at 92c+). The S2 evidence is therefore one regular season plus the 11 test games in section 3.
 
 **Simulator fix found here.** Trades that share a timestamp were sorted in arbitrary order, so the 100-contract cap and the "latest bid" estimate could differ between runs (85c floor: $616 on one run, $624 on the next). Ties now break on `trade_id`, with a test that shuffles same-time trades. Rerunning section 3's study moved its numbers by at most 0.1c per contract; the chosen points and conclusions are unchanged. The post-game study (section 2) moved by under 0.01c; its conclusion is unchanged.
+
+## 7. S1 (`maker_fv`) on recorded books, with game state (2026-12-02)
+
+`research/recorded_eval.py`, default parameters, all 59 recorded games (`reports/M4_recorded/maker_fv/`). For the first time, ESPN game state drives S1's kill rules (scoring runs, final minutes).
+
+| queue / latency | net $ |
+|---|---|
+| FIFO | −522 |
+| pro-rata | −640 |
+| +100 ms | −555 |
+
+- 57 games filled, 52k contracts, −1.0c per contract after $180 of fees.
+- Only 4 games were profitable. Mean 60s markout is −3.3c: the quotes are picked off.
+- **Decision (D20):** S1 is kept only as the baseline in backtests and is not run in shadow.

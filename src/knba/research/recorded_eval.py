@@ -41,8 +41,8 @@ def window(strategy: str, params: dict, tip: int | None, side_final: int | None)
     if strategy == "pregame_favorite":
         if tip is None:
             return None
-        return tip - int(params.get("window_start_s", 86400)) * S, tip - int(
-            params.get("window_end_s", 3600)
+        return tip - int(params.get("window_start_s", 172800)) * S, tip - int(
+            params.get("window_end_s", 0)
         ) * S
     if strategy == "postgame_winner":
         if side_final is None:

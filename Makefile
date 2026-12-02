@@ -1,4 +1,4 @@
-.PHONY: setup sync record curate validate backtest backtest-holdout shadow test lint fmt list-markets summary pull-pbp train-wp
+.PHONY: setup sync record curate validate backtest backtest-holdout shadow shadow-report test lint fmt list-markets summary pull-pbp train-wp
 
 UV ?= uv
 DATE ?= $(shell date -u +%Y-%m-%d)
@@ -38,8 +38,13 @@ backtest:
 backtest-holdout:
 	$(UV) run python -m knba.run.backtest --config $(CONFIG) --holdout
 
+SHADOW_CONFIG ?= config/shadow.yaml
+
 shadow:
-	@echo "shadow is M5; not implemented yet" && exit 1
+	$(UV) run python -m knba.broker.shadow --config $(SHADOW_CONFIG)
+
+shadow-report:
+	$(UV) run python -m knba.broker.shadow --config $(SHADOW_CONFIG) --report
 
 test:
 	$(UV) run pytest

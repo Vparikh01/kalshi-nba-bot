@@ -9,8 +9,8 @@ params:
   min_price: 9200         # bid only where the favorite's best bid is >= 92c
   max_price: 9900
   mode: improve           # one tick above the best bid, inside the spread
-  window_start_s: 86400   # tip-off - 24h
-  window_end_s: 3600      # tip-off - 1h
+  window_start_s: 172800  # tip-off - 48h (D19)
+  window_end_s: 0         # until tip-off (D19)
   max_position: 100       # contracts per market
   max_game: 100           # contracts per game (both markets): the per-game loss limit
   stale_s: 1800

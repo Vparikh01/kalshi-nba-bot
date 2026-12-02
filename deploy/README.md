@@ -74,3 +74,35 @@ cd /opt/knba && KALSHI_KEY_FILE=/home/knba/.kalshi/prod_read.pem docker compose 
 ```
 
 Adds ~100 MB RAM; prefer systemd on a 1 GB VM.
+
+## Shadow broker (M5, paper only)
+
+`knba-shadow` runs the strategies in `config/shadow.yaml` on the recorder's live files and
+places no orders: it has no order client and needs no keys. It reads `data/raw` and
+`data/spool` and can write only `data/state/shadow` (systemd `ReadWritePaths`). It runs at
+low CPU and IO priority so the recorder comes first.
+
+First start needs the curated end-of-day book state for the day before `start_hour` (books
+are only snapshotted when the recorder subscribes). From your machine, after
+`make curate DATE=<that day>`:
+
+```bash
+ssh <vm> 'sudo install -d -o knba -g knba /opt/knba/data/state/shadow/seed'
+scp data/curated/kalshi/book_state/<day>.json.gz <vm>:/tmp/seed.json.gz
+ssh <vm> 'sudo install -o knba -g knba -m 644 /tmp/seed.json.gz /opt/knba/data/state/shadow/seed/book_state-<day>.json.gz'
+```
+
+Then on the VM:
+
+```bash
+cd /opt/knba && sudo -u knba git pull && sudo -u knba ~/.local/bin/uv sync --frozen --no-dev
+sudo cp deploy/systemd/knba-shadow.service /etc/systemd/system/
+sudo systemctl daemon-reload && sudo systemctl enable --now knba-shadow
+cat /opt/knba/data/state/shadow/status.json     # lag_s falls to ~10 once caught up
+sudo -u knba .venv/bin/python -m knba.broker.shadow --report
+```
+
+The recorder does not need a restart for this (no dependency changes). A checkpoint every
+5 minutes lets a restart resume where it stopped. After a code change that breaks the
+checkpoint, the service exits with code 5; then run it once with `--reset` (this restarts
+from `start_hour` and discards the ledger).

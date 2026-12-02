@@ -16,7 +16,6 @@ Everything is deterministic for a given input, config and seed.
 from __future__ import annotations
 
 import heapq
-import itertools
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass, field
 
@@ -142,14 +141,19 @@ class Backtest:
         self.local = LocalState()
         self.view = _View(exchange.meta, self.local)
         self._heap: list = []
-        self._seq = itertools.count()
+        self._seq = 0  # heap tie-breaker (a plain int so the engine pickles)
         self.rejects: dict[str, int] = {}
         self.equity: list[tuple[int, int]] = []
         self.inventory: list[tuple[int, str, int]] = []
+        self._n = 0
+        self._last_t: int | None = None
+        self._next_eq: int | None = None
+        self._snap: tuple[str, int, int] | None = None  # (market, t, feed_t) of an open snapshot
 
     # ------------------------------------------------------------------ scheduling
     def _at(self, t: int, kind: str, payload) -> None:
-        heapq.heappush(self._heap, (t, next(self._seq), kind, payload))
+        self._seq += 1
+        heapq.heappush(self._heap, (t, self._seq, kind, payload))
 
     def _drain(self, until: int) -> None:
         same_t, last = 0, None
@@ -262,64 +266,66 @@ class Backtest:
             total += p.yes * mid + p.no * (10_000 - mid) - p.cost_micro - p.fees_micro
         self.equity.append((t, total))
 
-    def run(self, rows: Iterable[MarketRow], results: dict[str, str | None]) -> RunResult:
-        n = 0
-        last_t = None
-        next_eq = None
-        snap: tuple[str, int, int] | None = None  # (market, t, feed_t) of an open snapshot
-        for r in rows:
-            if last_t is None:
-                self._at(r.t + self.timer_ns, "timer", None)
-                next_eq = r.t + self.equity_ns
-            cont = (
-                snap is not None
-                and r.kind == "book"
-                and r.data["kind"] == "level"
-                and (r.data["market"], r.t) == snap[:2]
-            )
-            if snap is not None and not cont:
-                # a snapshot is announced only once all of its levels are applied
-                self._at(snap[2], "deliver", BookEvent(snap[2], snap[0]))
-                snap = None
-            # never let an order arrive in the middle of a snapshot's levels
-            self._drain(r.t - 1 if cont else r.t)
-            self.ex.expire(r.t)
-            feed_t = r.t + self.lat.feed()
-            if r.kind == "book":
-                row = r.data
-                self.ex.apply_book_row(r.t, row)
-                if row["kind"] in ("snapshot", "level"):
-                    self._at(feed_t, "deliver_row", (row, None))
-                    if row["kind"] == "snapshot":
-                        snap = (row["market"], r.t, feed_t)
-                else:
-                    self._at(feed_t, "deliver_row", (row, BookEvent(feed_t, row["market"])))
-            elif r.kind == "trade":
-                d = r.data
-                if not d.get("is_block_trade"):
-                    fills = self.ex.apply_trade(
-                        r.t, d["market"], d["yes_price"], d["count"], d["taker_outcome_side"]
-                    )
-                    self._emit(r.t, fills)
-                    self._at(
-                        feed_t,
-                        "deliver",
-                        TradeEvent(
-                            feed_t, d["market"], d["yes_price"], d["count"], d["taker_outcome_side"]
-                        ),
-                    )
-            elif r.kind == "side":
-                self._at(feed_t, "deliver", r.data)
-            while next_eq is not None and r.t >= next_eq:
-                self._sample_equity(next_eq)
-                next_eq += self.equity_ns
-            last_t = r.t
-            n += 1
-        if snap is not None:
+    def step(self, r: MarketRow) -> None:
+        """Process one input row. Rows must come in time order. ``run`` is ``step`` over every
+        row then ``finish``; the shadow broker calls ``step`` as rows arrive live, so all loop
+        state lives on ``self`` (picklable between rows)."""
+        if self._last_t is None:
+            self._at(r.t + self.timer_ns, "timer", None)
+            self._next_eq = r.t + self.equity_ns
+        snap = self._snap
+        cont = (
+            snap is not None
+            and r.kind == "book"
+            and r.data["kind"] == "level"
+            and (r.data["market"], r.t) == snap[:2]
+        )
+        if snap is not None and not cont:
+            # a snapshot is announced only once all of its levels are applied
             self._at(snap[2], "deliver", BookEvent(snap[2], snap[0]))
-        if last_t is not None:
+            self._snap = None
+        # never let an order arrive in the middle of a snapshot's levels
+        self._drain(r.t - 1 if cont else r.t)
+        self.ex.expire(r.t)
+        feed_t = r.t + self.lat.feed()
+        if r.kind == "book":
+            row = r.data
+            self.ex.apply_book_row(r.t, row)
+            if row["kind"] in ("snapshot", "level"):
+                self._at(feed_t, "deliver_row", (row, None))
+                if row["kind"] == "snapshot":
+                    self._snap = (row["market"], r.t, feed_t)
+            else:
+                self._at(feed_t, "deliver_row", (row, BookEvent(feed_t, row["market"])))
+        elif r.kind == "trade":
+            d = r.data
+            if not d.get("is_block_trade"):
+                fills = self.ex.apply_trade(
+                    r.t, d["market"], d["yes_price"], d["count"], d["taker_outcome_side"]
+                )
+                self._emit(r.t, fills)
+                self._at(
+                    feed_t,
+                    "deliver",
+                    TradeEvent(
+                        feed_t, d["market"], d["yes_price"], d["count"], d["taker_outcome_side"]
+                    ),
+                )
+        elif r.kind == "side":
+            self._at(feed_t, "deliver", r.data)
+        while self._next_eq is not None and r.t >= self._next_eq:
+            self._sample_equity(self._next_eq)
+            self._next_eq += self.equity_ns
+        self._last_t = r.t
+        self._n += 1
+
+    def finish(self, results: dict[str, str | None]) -> RunResult:
+        if self._snap is not None:
+            self._at(self._snap[2], "deliver", BookEvent(self._snap[2], self._snap[0]))
+            self._snap = None
+        if self._last_t is not None:
             # flush pending deliveries/arrivals, but stop the timer chain
-            end = last_t + 10 * S
+            end = self._last_t + 10 * S
             self._heap = [h for h in self._heap if h[2] != "timer"]
             heapq.heapify(self._heap)
             self._drain(end)
@@ -331,5 +337,10 @@ class Backtest:
             inventory=self.inventory,
             mids=self.ex.mids,
             rejects=self.rejects,
-            events=n,
+            events=self._n,
         )
+
+    def run(self, rows: Iterable[MarketRow], results: dict[str, str | None]) -> RunResult:
+        for r in rows:
+            self.step(r)
+        return self.finish(results)

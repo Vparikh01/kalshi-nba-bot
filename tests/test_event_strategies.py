@@ -91,7 +91,8 @@ def test_pregame_bids_favorite_side_one_tick_above_inside_window():
 
 
 def test_pregame_window_edges_and_unknown_tip():
-    for now in (TIP - 25 * H, TIP - H, TIP + H):
+    assert places(PregameFavorite(PG).on_event(BookEvent(0, FAV), Ctx(books(), now=TIP - 47 * H)))
+    for now in (TIP - 49 * H, TIP, TIP + H):
         assert PregameFavorite(PG).on_event(BookEvent(now, FAV), Ctx(books(), now=now)) == []
     assert (
         PregameFavorite(PG).on_event(BookEvent(0, FAV), Ctx(books(), now=TIP - 5 * H, tip=None))
@@ -122,7 +123,7 @@ def test_pregame_game_cap_spans_both_markets_and_window_end_cancels():
     assert places(s.on_event(BookEvent(ctx.now, DOG), ctx)) == [("LAC", "no", 9400, 4_000)]
     ctx.orders = [OrderView("pgf-1", DOG, "no", 9400, 4_000, 4_000, "resting")]
     s.last_book[DOG] = ctx.now
-    ctx.now = TIP - H  # window over
+    ctx.now = TIP  # window over
     assert s.on_event(TimerEvent(ctx.now), ctx) == [CancelAll(DOG)]
 
 
@@ -268,5 +269,5 @@ def test_recorded_eval_coverage_and_window():
     rows = [MarketRow(t * S, "book", {}) for t in range(0, 3600, 60)]  # 1h of data, 60s apart
     assert coverage(rows, 0, 3600 * S) > 0.95
     assert 0.45 < coverage(rows, 0, 7200 * S) < 0.55  # second hour has no data
-    assert window("pregame_favorite", {}, TIP, None) == (TIP - 24 * H, TIP - H)
+    assert window("pregame_favorite", {}, TIP, None) == (TIP - 48 * H, TIP)
     assert window("postgame_winner", {}, TIP, None) is None

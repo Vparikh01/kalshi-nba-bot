@@ -74,6 +74,41 @@ def make_strategy(name: str, params: dict, fees: FeeSchedule):
     raise ValueError(f"unknown strategy {name!r}")
 
 
+def make_backtest(
+    scfg: dict,
+    fees: FeeSchedule,
+    meta,
+    seed_key: str,
+    *,
+    params: dict | None = None,
+    queue: str | None = None,
+    extra_ms: float = 0,
+) -> Backtest:
+    """One engine from a strategy config: the only construction path, shared by backtests
+    and the shadow broker (``broker/shadow.py``) so both use the same fill, queue, latency and
+    risk settings."""
+    sim = scfg.get("sim", {})
+    seed = zlib.crc32(f"{scfg['seed']}:{seed_key}".encode())
+    lat = Latency(LatencyCfg(**scfg.get("latency", {})).shifted(extra_ms), seed)
+    ex = SimExchange(
+        fees,
+        meta,
+        queue_model=queue or sim.get("queue_model", "fifo"),
+        match_window_ns=int(sim.get("match_window_ms", 500)) * 1_000_000,
+        fee_rounding=sim.get("fee_rounding", "exact"),
+    )
+    strat = make_strategy(
+        scfg["strategy"], dict(scfg["params"] if params is None else params), fees
+    )
+    return Backtest(
+        strat,
+        ex,
+        lat,
+        limits=RiskLimits.from_mapping(scfg["risk"]),
+        timer_ms=int(sim.get("timer_ms", 1000)),
+    )
+
+
 def split_holdout(games: list[str], holdout_days: int) -> tuple[list[str], list[str]]:
     if not games:
         return [], []
@@ -129,18 +164,8 @@ class Runner:
     def run_game(
         self, game: str, params: dict, *, queue: str | None = None, extra_ms: float = 0
     ) -> tuple[dict, list[dict]]:
-        seed = zlib.crc32(f"{self.scfg['seed']}:{game}".encode())
-        lat = Latency(self.base_lat.shifted(extra_ms), seed)
-        ex = SimExchange(
-            self.fees,
-            self.meta,
-            queue_model=queue or self.sim.get("queue_model", "fifo"),
-            match_window_ns=int(self.sim.get("match_window_ms", 500)) * 1_000_000,
-            fee_rounding=self.sim.get("fee_rounding", "exact"),
-        )
-        strat = make_strategy(self.scfg["strategy"], params, self.fees)
-        bt = Backtest(
-            strat, ex, lat, limits=self.limits, timer_ms=int(self.sim.get("timer_ms", 1000))
+        bt = make_backtest(
+            self.scfg, self.fees, self.meta, game, params=params, queue=queue, extra_ms=extra_ms
         )
         res = bt.run(self._rows(game), self.cat.results(game))
         rows = fill_rows(res, self.cat.start_ns(game))

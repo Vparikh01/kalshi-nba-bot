@@ -6,7 +6,9 @@ and 1h before tip-off earned +6.7c per contract after fees; the trade-through re
 one-tick improvement. This strategy quotes exactly that, on recorded order books:
 
 * Window: from ``tip - window_start_s`` to ``tip - window_end_s`` (``MarketMeta.tip_ns``, the
-  scheduled tip-off). Outside it every quote is cancelled. Fills are held to settlement.
+  scheduled tip-off). Default 48h to tip-off (D19: the S2 sweep found the same return as 24h
+  to 1h with about 20% more qualifying games). Outside it every quote is cancelled. Fills are
+  held to settlement.
 * Per market, the side whose best bid is at least ``min_price`` is the favorite's side (YES on
   the favorite's market, NO on the underdog's: the same bet in two books). Never both sides.
 * Price: ``join`` the best bid, or ``improve`` it by one tick, never at or through the ask and
@@ -46,8 +48,8 @@ class PregameParams:
     min_price: int = 9200
     max_price: int = 9900
     mode: str = "improve"  # join | improve
-    window_start_s: int = 24 * 3600
-    window_end_s: int = 3600
+    window_start_s: int = 48 * 3600
+    window_end_s: int = 0
     max_position: int = 100  # contracts per market
     max_game: int = 100  # contracts per game, both markets together
     tick: int = 100

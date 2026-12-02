@@ -1,0 +1,37 @@
+{
+ "strategy": "maker_fv",
+ "params": {
+  "half_spread": 200,
+  "size": 1000,
+  "skew": 20,
+  "max_position": 50,
+  "requote": 100,
+  "tick": 100,
+  "min_price": 500,
+  "max_price": 9500,
+  "fair": "micro",
+  "stale_s": 30,
+  "odds_move": 300,
+  "cooldown_s": 20,
+  "final_minutes": 2,
+  "run_points": 6,
+  "run_window_s": 60
+ },
+ "git_sha": "058726d5b777b444d734671d46c59852f55b5176",
+ "config_hash": "9d894857d4c77cb3",
+ "fees_verified": false,
+ "games": 59,
+ "games_with_window": 0,
+ "games_full_window": 0,
+ "games_filled": 57,
+ "contracts": 52219.030000000006,
+ "net_usd": {
+  "fifo": -521.845348,
+  "prorata": -640.220942,
+  "plus100ms": -554.459972
+ },
+ "fees_usd": 179.824098,
+ "net_c_per_contract": -0.9993394132368985,
+ "worst_game_usd": -48.088129,
+ "best_game_usd": 5.49409
+}

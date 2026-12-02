@@ -251,5 +251,13 @@ Details: `reports/M4_strategy_search.md`.
 Details: `reports/M4_strategy_search.md` section 6, `reports/M4_s2_sweep/`. Training games only (before 2026-10-01), trade-through fill rule.
 - **Rejected:** PLAN.md's S2 as written (rest on the favorite at 50c+): −1.7c per contract (CI −3.8 to +0.3), −2.5% on stake, over 1,443 games. Floors of 70c and 80c are about break-even.
 - **Floor stays at 92c:** every fill-price bucket below 90c loses or is flat. Lowering the floor adds games, not edge.
-- **Open (user decision):** widen the window from 24h–1h to 48h–tip-off. That's about 20% more qualifying games (61 against 50 in training) at the same +6% on stake. Not applied yet.
+- **Window widened to 48h before tip-off until tip-off** (user approved 2026-12-02): about 20% more qualifying games (61 against 50 in training) at the same +6% on stake. Default in `PregameParams` and `config/strategies/pregame_favorite.yaml`.
 - **Fix:** the trade-through simulator now breaks same-timestamp ties on `trade_id`. Before, results could differ between runs by under 1%. Reruns changed no conclusion.
+
+## D20. Shadow broker on the recorder VM runs S2 only; S1 is an offline baseline (2026-12-02)
+
+- **Design:** `broker/shadow.py` follows the recorder's raw and spool files (`data/live.py`), converts records with the curation code, and steps the backtest engine built by the same constructor as backtests (`run/backtest.make_backtest`). It runs in event time, so results don't depend on VM speed. It places no orders and needs no keys.
+- **Drift check (PLAN M5):** 2026-12-01 00:00–02:00 UTC, S1 run through the live path and through the curated backtest path from the same seeded books, one engine and seed: identical fills (6 of 6) over 3.8M rows, 0 out-of-order records.
+- **S1 stays offline:** on recorded books S1 (`maker_fv`, defaults, ESPN game state driving its kill rules) lost $522 over 57 games (−1.0c per contract, mean 60s markout −3.3c, 4 profitable games; pro-rata −$640, +100 ms −$555). It is kept as the baseline in backtests. Running it all day would not fit an e2-micro's sustained CPU share; S2 costs about 30 s of Mac CPU for the busiest recorded hour.
+- **Resources:** about 180 MB steady and 330 MB peak in the busiest hour (Mac measurement). The unit runs at low CPU and IO priority, with `MemoryHigh=350M` and `MemoryMax=500M`.
+- **First start:** seeded with the curated 2026-12-01 end-of-day books, starting at 2026-12-02 00:00 UTC.
