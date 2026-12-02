@@ -46,6 +46,7 @@ from knba.strategy.base import (
 )
 
 S = 1_000_000_000
+MAX_SAME_T_EVENTS = 100_000  # a same-timestamp storm this large is a strategy/engine loop
 
 
 @dataclass(frozen=True)
@@ -151,8 +152,16 @@ class Backtest:
         heapq.heappush(self._heap, (t, next(self._seq), kind, payload))
 
     def _drain(self, until: int) -> None:
+        same_t, last = 0, None
         while self._heap and self._heap[0][0] <= until:
             t, _, kind, payload = heapq.heappop(self._heap)
+            same_t = same_t + 1 if t == last else 0
+            last = t
+            if same_t > MAX_SAME_T_EVENTS:
+                raise RuntimeError(
+                    f"over {MAX_SAME_T_EVENTS} simulator events at the same timestamp {t}: "
+                    f"the strategy is likely re-sending an intent the simulator rejects"
+                )
             self.ex.expire(t)
             if kind == "deliver":
                 self._deliver(t, payload)

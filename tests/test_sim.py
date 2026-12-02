@@ -261,3 +261,37 @@ def test_deterministic_with_jitter(fees):
         return run(rows, Script(Place("o1", M, "yes", 4000, 500)), fees, lat=lat)[0].fills
 
     assert go() == go()
+
+
+class RejectLooper:
+    """Re-places on every reject: the 2026-11-30 hang. The engine must fail, not spin."""
+
+    name = "looper"
+
+    def __init__(self):
+        self.n = 0
+
+    def _place(self):
+        self.n += 1
+        return [Place(f"o{self.n}", M, "yes", 4000, 100)]
+
+    def on_event(self, ev, ctx):
+        from knba.strategy.base import OrderUpdate
+
+        if isinstance(ev, BookEvent) and self.n == 0:
+            return self._place()
+        if isinstance(ev, OrderUpdate) and ev.status == "rejected":
+            return self._place()
+        return []
+
+
+def test_same_timestamp_event_storm_raises(fees):
+    rows = [*snap(T0, [(4000, 1000)], [(5500, 500)]), delta(T0 + 5 * S, "yes", 4000, 100, 1100)]
+    tight = RiskLimits(
+        max_contracts_per_market=0,
+        max_contracts_per_game=1000,
+        max_open_orders=100,
+        max_daily_loss_dollars=1000,
+    )
+    with pytest.raises(RuntimeError, match="same timestamp"):
+        run(rows, RejectLooper(), fees, limits=tight)

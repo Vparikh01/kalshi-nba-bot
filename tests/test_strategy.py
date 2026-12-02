@@ -12,6 +12,7 @@ from knba.strategy.base import (
     Cancel,
     CancelAll,
     MarketMeta,
+    OrderUpdate,
     OrderView,
     Place,
     Position,
@@ -160,3 +161,17 @@ def test_series_filter(cls):
     s = cls(MakerParams(series=("KXNBASPREAD",)))
     ctx = Ctx({M: Top(4000, 1000, 4600, 1000, True)})
     assert s.on_event(BookEvent(0, M), ctx) == []
+
+
+def test_no_requote_after_risk_reject():
+    # Found replaying 2026-11-30: the sim risk check rejected a quote (max_contracts_per_market),
+    # the strategy re-placed it on the reject at the same timestamp, and the backtest looped
+    # forever. A risk reject must not trigger a requote; the next book event requotes.
+    ctx = Ctx({M: Top(4000, 1000, 4600, 1000, True)})
+    s = MakerFV(P)
+    placed = [i for i in s.on_event(BookEvent(0, M), ctx) if isinstance(i, Place)]
+    rej = OrderUpdate(0, placed[0].order_id, "rejected", "max_contracts_per_market")
+    assert s.on_event(rej, ctx) == []
+    # a cancel still requotes
+    placed2 = [i for i in s.on_event(BookEvent(0, M), ctx) if isinstance(i, Place)]
+    assert places(s.on_event(OrderUpdate(0, placed2[0].order_id, "canceled"), ctx))

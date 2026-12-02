@@ -195,9 +195,10 @@ class MakerFV:
             m = self.order_market.get(event.order_id)
             if event.status != "resting":
                 self.order_market.pop(event.order_id, None)
-            # requote after a cancel/reject, but not after a post-only reject (the book moved;
-            # the next book event requotes) to avoid a reject loop
-            if m is None or event.status == "resting" or event.reason == "post_only_cross":
+            # requote only after a cancel. Any reject (post-only cross, risk limit) would come
+            # back the same at this timestamp, so requoting on it loops forever (seen replaying
+            # 2026-11-30); the next book event requotes instead.
+            if m is None or event.status != "canceled":
                 return []
             return self._quote(m, ctx)
         if isinstance(event, TimerEvent):
